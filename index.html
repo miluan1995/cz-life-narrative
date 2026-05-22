@@ -1,0 +1,958 @@
+﻿<!--
+  CZ：命运交叉路 V4 | v4.1.0 命之纹理 命运交叉路
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CZ：命运交叉路 V4</title>
+<style>
+:root{--c-p:#F0B90B;--c-ph:#F8D12F;--c-pa:#D4A50A;--c-pm:rgba(240,185,11,.15);--c-bd:#0B0E11;--c-bb:#121418;--c-be:#1A1D23;--c-bs:#22252C;--c-s:#0ECB81;--c-sm:rgba(14,203,129,.15);--c-d:#F6465D;--c-dm:rgba(246,70,93,.15);--c-w:#FCD535;--c-i:#2B7DE9;--c-n:#2B7DE9;--c-f:#E84393;--c-r:#00CEC9;--c-t1:#EAECEF;--c-t2:#848E9C;--c-t3:#5E6673;--c-ti:#0B0E11;--c-tg:#F0B90B;--c-bd2:#2B2F36;--c-bs2:#1E2128;--c-ba:#F0B90B;--ff-cn:"Noto Sans SC","Source Han Sans CN","PingFang SC","Microsoft YaHei",sans-serif;--ff-m:"JetBrains Mono","Fira Code","SF Mono","Cascadia Code",Consolas,monospace;--ff-d:"JetBrains Mono","Inter","Noto Sans SC",sans-serif}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--c-bd);color:var(--c-t1);font-family:var(--ff-cn);-webkit-font-smoothing:antialiased}
+#app{position:relative;width:100%;height:100%;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:0}
+.screen.active{opacity:1;pointer-events:auto;z-index:10}
+#screen-title{background:var(--c-bd)}
+#title-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.title-content{position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:24px}
+.title-label{font-family:var(--ff-m);font-size:12px;letter-spacing:.3em;color:var(--c-t3);text-transform:uppercase}
+.title-main{font-family:var(--ff-d);font-size:clamp(36px,8vw,72px);font-weight:700;color:var(--c-p);letter-spacing:.05em;line-height:1.1}
+.title-sub{font-family:var(--ff-m);font-size:clamp(13px,2.5vw,16px);color:var(--c-t2);letter-spacing:.15em;position:relative}
+.title-sub .cursor{display:inline-block;width:2px;height:1em;background:var(--c-p);margin-left:2px;vertical-align:text-bottom;animation:blink 1s step-end infinite}
+.title-ver{font-family:var(--ff-m);font-size:11px;color:var(--c-t3);letter-spacing:.1em;margin-top:8px}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+.btn-p{font-family:var(--ff-m);font-size:15px;font-weight:500;color:var(--c-ti);background:var(--c-p);border:none;padding:16px 40px;cursor:pointer;letter-spacing:.1em;transition:background .2s,transform .15s;min-height:44px;min-width:44px}
+.btn-p:hover{background:var(--c-ph);transform:translateY(-1px)}
+.btn-p:active{background:var(--c-pa);transform:translateY(0)}
+.btn-p:focus-visible{outline:2px solid var(--c-p);outline-offset:3px}
+.title-footer{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-family:var(--ff-m);font-size:11px;color:var(--c-t3);letter-spacing:.1em;z-index:1}
+#screen-chapter{background:var(--c-bd);z-index:80}
+.chapter-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.chapter-number{font-family:var(--ff-m);font-size:13px;letter-spacing:.35em;color:var(--c-t3);text-transform:uppercase}
+.chapter-title{font-family:var(--ff-d);font-size:clamp(32px,7vw,64px);font-weight:700;color:var(--c-t1);letter-spacing:.05em;opacity:0;transform:scale(1.05);filter:blur(6px);transition:opacity .8s,transform .8s,filter .8s}
+.chapter-title.reveal{opacity:1;transform:scale(1);filter:blur(0)}
+.chapter-period{font-family:var(--ff-m);font-size:15px;color:var(--c-p);letter-spacing:.15em;opacity:0;transition:opacity .6s ease .4s}
+.chapter-period.reveal{opacity:1}
+#screen-story{background:linear-gradient(180deg,#0B0E11 0%,#121418 30%,#121418 70%,#0B0E11 100%);justify-content:flex-start}
+.story-topbar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--c-bd);border-bottom:1px solid var(--c-bs2);font-family:var(--ff-m);font-size:12px;color:var(--c-t2);flex-shrink:0;z-index:10}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-chapter{color:var(--c-tg);letter-spacing:.1em}
+.topbar-career{display:flex;align-items:center;gap:4px;background:var(--c-be);padding:2px 8px;border-radius:3px;font-size:11px;color:var(--c-p)}
+.topbar-relationship{display:flex;align-items:center;gap:4px;background:var(--c-be);padding:2px 8px;border-radius:3px;font-size:11px}
+.topbar-stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.topbar-stat{display:flex;align-items:center;gap:4px}
+.stat-icon{font-size:11px}
+.stat-value{font-weight:500;transition:color .3s}
+.stat-value.up{color:var(--c-s)}.stat-value.down{color:var(--c-d)}
+.story-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;overflow-y:auto;width:100%;position:relative}
+.story-text-container{max-width:640px;width:100%;display:flex;flex-direction:column;gap:20px}
+.story-paragraph{font-family:var(--ff-cn);font-size:16px;line-height:1.8;color:var(--c-t1);opacity:0;transform:translateY(12px);filter:blur(4px);transition:opacity .7s,transform .7s,filter .7s}
+.story-paragraph.reveal{opacity:1;transform:translateY(0);filter:blur(0)}
+.life-banner{font-family:var(--ff-m);font-size:11px;letter-spacing:.2em;color:var(--c-w);text-transform:uppercase;margin-bottom:16px;opacity:.8}
+.choice-area{max-width:640px;width:100%;margin-top:32px;display:flex;flex-direction:column;gap:12px;padding-bottom:32px}
+.choice-btn{position:relative;display:flex;align-items:center;width:100%;background:var(--c-be);border:1px solid var(--c-bd2);border-left:3px solid var(--c-p);color:var(--c-t1);font-family:var(--ff-cn);font-size:15px;line-height:1.6;padding:16px 20px;cursor:pointer;text-align:left;min-height:44px;opacity:0;transform:translateX(-12px);transition:opacity .5s,transform .5s,background .2s,border-color .2s}
+.choice-btn.reveal{opacity:1;transform:translateX(0)}
+.choice-btn:hover{background:var(--c-bs);border-color:var(--c-ba)}
+.choice-btn:focus-visible{outline:2px solid var(--c-p);outline-offset:2px}
+.choice-btn.selected{background:var(--c-pm);border-color:var(--c-p);border-left-color:var(--c-p)}
+.choice-btn.faded{opacity:.3;pointer-events:none;transform:translateX(0)}
+.choice-btn.choice-danger{border-left-color:var(--c-d)}.choice-btn.choice-danger:hover{border-color:var(--c-d);background:var(--c-dm)}
+.choice-btn.choice-safe{border-left-color:var(--c-s)}.choice-btn.choice-safe:hover{border-color:var(--c-s);background:var(--c-sm)}
+.choice-label{font-family:var(--ff-m);font-size:11px;color:var(--c-t3);letter-spacing:.1em;margin-bottom:4px;display:block}
+.choice-hint{font-family:var(--ff-m);font-size:11px;margin-top:4px;display:block}
+.choice-hint.hint-danger{color:var(--c-d)}.choice-hint.hint-safe{color:var(--c-s)}
+.choice-prompt{font-family:var(--ff-cn);font-size:14px;color:var(--c-t2);margin-bottom:16px;line-height:1.6}
+.status-toggle{position:fixed;bottom:16px;right:16px;width:44px;height:44px;background:var(--c-be);border:1px solid var(--c-bd2);color:var(--c-p);font-family:var(--ff-m);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;transition:background .2s}
+.status-toggle:hover{background:var(--c-bs)}
+.status-panel{position:fixed;bottom:0;right:0;width:320px;max-width:100%;max-height:70vh;background:var(--c-bb);border-top:1px solid var(--c-bd2);border-left:1px solid var(--c-bd2);transform:translateY(100%);transition:transform .35s;z-index:50;overflow-y:auto;padding:24px}
+.status-panel.open{transform:translateY(0)}
+@media(min-width:1024px){.status-toggle{display:none}.status-panel{position:fixed;top:0;right:0;bottom:0;width:280px;max-height:100vh;transform:none;border-top:none;border-left:1px solid var(--c-bd2);padding:24px}}
+.status-panel-title{font-family:var(--ff-m);font-size:11px;letter-spacing:.2em;color:var(--c-t3);text-transform:uppercase;margin-bottom:20px}
+.stat-row{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.stat-row-header{display:flex;justify-content:space-between;align-items:baseline}
+.stat-row-label{font-family:var(--ff-m);font-size:12px;color:var(--c-t2);letter-spacing:.05em}
+.stat-row-value{font-family:var(--ff-m);font-size:16px;font-weight:700;color:var(--c-t1);transition:color .3s}
+.stat-row-value.flash-up{color:var(--c-s)}.stat-row-value.flash-down{color:var(--c-d)}
+.stat-bar-bg{width:100%;height:4px;background:var(--c-bs);overflow:hidden}
+.stat-bar-fill{height:100%;transition:width .6s}
+.bar-asset{background:var(--c-p)}.bar-reputation{background:var(--c-i)}.bar-compliance{background:var(--c-s)}.bar-network{background:var(--c-n)}.bar-family{background:var(--c-f)}.bar-resilience{background:var(--c-r)}
+.float-effect{position:fixed;font-family:var(--ff-m);font-size:14px;font-weight:700;pointer-events:none;z-index:100;animation:floatUp 1.5s ease-out forwards}
+.float-effect.float-up{color:var(--c-s)}.float-effect.float-down{color:var(--c-d)}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+#screen-ending{background:var(--c-bd);overflow-y:auto}
+.ending-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;max-width:560px;padding:24px;overflow-y:auto;max-height:100vh}
+.ending-tag{font-family:var(--ff-m);font-size:12px;letter-spacing:.35em;color:var(--c-t3);text-transform:uppercase}
+.ending-title{font-family:var(--ff-d);font-size:clamp(28px,6vw,48px);font-weight:700;color:var(--c-p);line-height:1.2}
+.ending-emoji{font-size:48px;line-height:1}
+.ending-rarity{font-family:var(--ff-m);font-size:12px;letter-spacing:.2em;padding:4px 16px;border:1px solid;display:inline-block;margin-top:4px}
+.rarity-common{color:#848E9C;border-color:#848E9C}
+.rarity-rare{color:#2B7DE9;border-color:#2B7DE9}
+.rarity-epic{color:#9B59B6;border-color:#9B59B6}
+.rarity-legendary{color:#F0B90B;border-color:#F0B90B;text-shadow:0 0 10px rgba(240,185,11,.5)}
+.ending-text{font-family:var(--ff-cn);font-size:15px;line-height:1.9;color:var(--c-t2);max-width:480px}
+.ending-stats{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+.ending-stat-card{background:var(--c-be);border:1px solid var(--c-bs2);padding:12px;text-align:center}
+.ending-stat-label{font-family:var(--ff-m);font-size:10px;color:var(--c-t3);letter-spacing:.1em;margin-bottom:4px}
+.ending-stat-value{font-family:var(--ff-m);font-size:20px;font-weight:700;color:var(--c-t1)}
+.ending-relationships{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.ending-rel-item{background:var(--c-be);border:1px solid var(--c-bs2);padding:8px 14px;display:flex;align-items:center;gap:6px;font-size:13px}
+.ending-actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.btn-s{font-family:var(--ff-m);font-size:13px;font-weight:500;color:var(--c-t1);background:transparent;border:1px solid var(--c-bd2);padding:12px 24px;cursor:pointer;letter-spacing:.05em;min-height:44px;transition:background .2s,border-color .2s}
+.btn-s:hover{background:var(--c-be);border-color:var(--c-ba)}
+.story-card-container{margin-top:16px;max-width:100%}
+.story-card-container canvas{max-width:100%;height:auto;display:block;margin:0 auto}
+@keyframes goldenPulse{0%,100%{box-shadow:0 0 20px rgba(240,185,11,.3)}50%{box-shadow:0 0 60px rgba(240,185,11,.8)}}
+.rel-section{margin-top:16px;border-top:1px solid var(--c-bs2);padding-top:16px}
+.rel-section-title{font-family:var(--ff-m);font-size:11px;letter-spacing:.2em;color:var(--c-t3);text-transform:uppercase;margin-bottom:12px}
+.rel-item{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rel-icon{font-size:16px;width:22px;text-align:center}
+.rel-info{flex:1}
+.rel-name{font-size:12px;color:var(--c-t2)}
+.rel-status{font-size:10px;color:var(--c-t3);margin-left:4px}
+.rel-bar-bg{width:100%;height:3px;background:var(--c-bs);overflow:hidden;margin-top:3px}
+.rel-bar-fill{height:100%;background:var(--c-p);transition:width .6s}
+.career-section{margin-top:16px;border-top:1px solid var(--c-bs2);padding-top:16px}
+.career-display{display:flex;align-items:center;gap:8px}
+.career-icon{font-size:20px}
+.career-label{font-size:14px;font-weight:700;color:var(--c-t1)}
+.moments-section{margin-top:16px;border-top:1px solid var(--c-bs2);padding-top:16px}
+.moment-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:12px}
+.moment-icon{font-size:14px}
+.moment-text{color:var(--c-t2);line-height:1.4}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--c-bs)}
+*{scrollbar-width:thin;scrollbar-color:var(--c-bs) transparent}
+@media(max-width:640px){.topbar-stats{gap:8px}.topbar-stat span:not(.stat-icon):not(.stat-value){display:none}.story-body{padding:24px 16px}.topbar-left{gap:6px}}
+.pixel-canvas-wrap{width:100%;max-width:640px;margin:0 auto 16px;position:relative;border:1px solid var(--c-bd2);background:#000;overflow:hidden;aspect-ratio:16/9}
+.pixel-canvas-wrap canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.pixel-scanline{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0px,rgba(0,0,0,.15) 1px,transparent 1px,transparent 3px);pointer-events:none;z-index:2}
+.pixel-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6) 100%);pointer-events:none;z-index:3}
+.pixel-glow{position:absolute;inset:0;box-shadow:inset 0 0 30px rgba(240,185,11,.08);pointer-events:none;z-index:4}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="screen-title" class="screen active"><canvas id="title-canvas"></canvas><div class="title-content"><div class="title-label">Interactive Narrative</div><h1 class="title-main">CZ：命运交叉路</h1><div class="title-sub"><span id="typewriter-text"></span><span class="cursor"></span></div><div class="title-ver">v4.0 — 命运交叉路</div><button class="btn-p" id="btn-start">> 开始游戏</button></div><div class="title-footer">> version 4.0 | codename 命运交叉路 | &copy; 2026</div></div>
+<div id="screen-chapter" class="screen"><div class="chapter-content"><div class="chapter-number" id="chapter-number"></div><h2 class="chapter-title" id="chapter-title"></h2><div class="chapter-period" id="chapter-period"></div></div></div>
+<div id="screen-story" class="screen"><div class="story-topbar"><div class="topbar-left"><span class="topbar-chapter" id="topbar-chapter"></span><span class="topbar-career" id="topbar-career">📖 学生</span><span class="topbar-relationship" id="topbar-relationship">👩 妈妈</span></div><div class="topbar-stats"><div class="topbar-stat"><span class="stat-icon">$</span><span class="stat-value" id="topbar-asset">50</span></div><div class="topbar-stat"><span class="stat-icon">★</span><span class="stat-value" id="topbar-reputation">50</span></div><div class="topbar-stat"><span class="stat-icon">§</span><span class="stat-value" id="topbar-compliance">50</span></div><div class="topbar-stat"><span class="stat-icon">◎</span><span class="stat-value" id="topbar-network">50</span></div><div class="topbar-stat"><span class="stat-icon">♥</span><span class="stat-value" id="topbar-family">50</span></div><div class="topbar-stat"><span class="stat-icon">◈</span><span class="stat-value" id="topbar-resilience">50</span></div></div></div><div class="story-body"><div class="story-text-container" id="story-text"></div><div class="choice-area" id="choice-area"></div></div></div>
+<div id="screen-ending" class="screen"><div class="ending-content"><div class="ending-tag" id="ending-tag"></div><div class="ending-emoji" id="ending-emoji"></div><h2 class="ending-title" id="ending-title"></h2><div class="ending-rarity" id="ending-rarity"></div><div class="ending-text" id="ending-text"></div><div class="ending-relationships" id="ending-relationships"></div><div class="ending-stats" id="ending-stats"></div><div class="story-card-container" id="story-card-container"></div><div class="ending-actions"><button class="btn-p" id="btn-restart">> 重新开始</button><button class="btn-s" id="btn-save-card">保存故事卡</button><button class="btn-s" id="btn-share">分享我的命运</button></div></div></div>
+<button class="status-toggle" id="status-toggle">☰</button>
+<div class="status-panel" id="status-panel"><div class="status-panel-title">Status Monitor</div><div class="stat-row"><div class="stat-row-header"><span class="stat-row-label">$ ASSET</span><span class="stat-row-value" id="panel-asset">50</span></div><div class="stat-bar-bg"><div class="stat-bar-fill bar-asset" id="bar-asset" style="width:50%"></div></div></div><div class="stat-row"><div class="stat-row-header"><span class="stat-row-label">★ REPUTATION</span><span class="stat-row-value" id="panel-reputation">50</span></div><div class="stat-bar-bg"><div class="stat-bar-fill bar-reputation" id="bar-reputation" style="width:50%"></div></div></div><div class="stat-row"><div class="stat-row-header"><span class="stat-row-label">§ COMPLIANCE</span><span class="stat-row-value" id="panel-compliance">50</span></div><div class="stat-bar-bg"><div class="stat-bar-fill bar-compliance" id="bar-compliance" style="width:50%"></div></div></div><div class="stat-row"><div class="stat-row-header"><span class="stat-row-label">◎ NETWORK</span><span class="stat-row-value" id="panel-network">50</span></div><div class="stat-bar-bg"><div class="stat-bar-fill bar-network" id="bar-network" style="width:50%"></div></div></div><div class="stat-row"><div class="stat-row-header"><span class="stat-row-label">♥ FAMILY</span><span class="stat-row-value" id="panel-family">50</span></div><div class="stat-bar-bg"><div class="stat-bar-fill bar-family" id="bar-family" style="width:50%"></div></div></div><div class="stat-row"><div class="stat-row-header"><span class="stat-row-label">◈ RESILIENCE</span><span class="stat-row-value" id="panel-resilience">50</span></div><div class="stat-bar-bg"><div class="stat-bar-fill bar-resilience" id="bar-resilience" style="width:50%"></div></div></div><div class="rel-section"><div class="rel-section-title">关系</div><div id="panel-relationships"></div></div><div class="career-section"><div class="rel-section-title">事业</div><div class="career-display" id="panel-career"><span class="career-icon">📖</span><span class="career-label">学生</span></div></div><div class="moments-section"><div class="rel-section-title">关键时刻</div><div id="panel-moments"></div></div></div><script>
+/* ============================================================
+   CZ：命运交叉路 v4.1 — 命运交叉路
+   感情线 / 事业线 / 关键时刻 / 故事卡 / 22结局 / CZ彩蛋
+   ============================================================ */
+const S={chapter:-1,scene:-1,phase:-1,stats:{asset:50,reputation:50,compliance:50,network:50,family:50,resilience:50},choices:[],choiceMap:{},panelOpen:false,aggressiveScore:0,complianceScore:0,gamblingScore:0,familyScore:0,idealismScore:0,eventsTriggered:{},currentPath:'main',pathOrigin:'main',relationships:{xiaoyu:{name:'小雨',icon:'🌸',score:50,status:'childhood_friend',type:'romance'},lisa:{name:'Lisa',icon:'🌹',score:0,status:'stranger',type:'career_romance'},ajie:{name:'阿杰',icon:'🔥',score:50,status:'classmate',type:'friend'},prof:{name:'王教授',icon:'🎓',score:50,status:'teacher',type:'mentor'},mom:{name:'妈妈',icon:'👩',score:60,status:'close',type:'family'},chen:{name:'老陈',icon:'🐺',score:0,status:'stranger',type:'dark_mentor'}},career:{current:'student',level:0,label:'学生'},keyMoments:[],wanderlust:0};
+const STAT_KEYS=['asset','reputation','compliance','network','family','resilience'];
+const STAT_LABELS={asset:'资产',reputation:'声望',compliance:'合规',network:'人脉',family:'亲情',resilience:'韧性'};
+const STAT_ICONS={asset:'$',reputation:'★',compliance:'§',network:'◎',family:'♥',resilience:'◈'};
+const REL_KEYS=['xiaoyu','lisa','ajie','prof','mom','chen'];
+const REL_STATUS_MAP={stranger:'陌生人',acquaintance:'相识',friend:'朋友',close:'亲密',intimate:'挚爱',trusted:'信赖',partner:'伙伴',childhood_friend:'青梅竹马',classmate:'同学',teacher:'老师',dark_mentor:'暗影导师',mentor:'导师',normal:'一般',distant:'疏远'};
+const CAREER_PATHS={student:{0:'学生'},finance:{0:'金融实习生',1:'分析师',2:'VP',3:'董事总经理'},tech:{0:'初级程序员',1:'高级工程师',2:'技术总监',3:'CTO'},crypto:{0:'币圈新人',1:'交易员',2:'创业者',3:'帝国缔造者'},academic:{0:'研究生',1:'博士',2:'教授',3:'学术泰斗'},creative:{0:'自由撰稿人',1:'自媒体人',2:'KOL',3:'行业大V'},business:{0:'小生意人',1:'创业者',2:'企业家',3:'商业巨子'}};
+const CAREER_ICONS={student:'📖',finance:'🏦',tech:'💻',crypto:'₿',academic:'🎓',creative:'📱',business:'🏭'};
+
+/* ====== V4 Helper Functions ====== */
+function setCareer(path,level){S.career.current=path;S.career.level=level;const cp=CAREER_PATHS[path];S.career.label=cp?cp[Math.min(level,Object.keys(cp).length-1)]||cp[Object.keys(cp).length-1]:path;updateTopbarCareer();updatePanelCareer()}
+function updateRelationship(key,delta){if(!S.relationships[key])return;const r=S.relationships[key];r.score=Math.max(0,Math.min(100,r.score+delta));if(r.type==='romance'||r.type==='career_romance'){r.status=r.score>=80?'intimate':r.score>=60?'close':r.score>=40?'friend':r.score>=20?'acquaintance':'stranger'}else if(r.type==='friend'){r.status=r.score>=80?'trusted':r.score>=60?'close':r.score>=40?'friend':r.score>=20?'acquaintance':'stranger'}else if(r.type==='mentor'){r.status=r.score>=80?'partner':r.score>=60?'trusted':r.score>=40?'mentor':'teacher'}else if(r.type==='family'){r.status=r.score>=70?'close':r.score>=40?'normal':'distant'}else if(r.type==='dark_mentor'){r.status=r.score>=60?'partner':r.score>=30?'acquaintance':'stranger'}updateTopbarRelationship();updatePanelRelationships()}
+function addKeyMoment(phase,title,choice,icon){S.keyMoments.push({phase,title,choice,icon});if(S.keyMoments.length>3)S.keyMoments.shift();updatePanelMoments()}
+function getClosestRelationship(){let c=null,mx=-1;REL_KEYS.forEach(k=>{const r=S.relationships[k];if(r.score>mx){mx=r.score;c=r}});return c}
+function updateTopbarCareer(){const el=$('#topbar-career');if(el)el.textContent=(CAREER_ICONS[S.career.current]||'📖')+' '+S.career.label}
+function updateTopbarRelationship(){const el=$('#topbar-relationship');const c=getClosestRelationship();if(el&&c)el.textContent=c.icon+' '+c.name}
+function updatePanelCareer(){const el=$('#panel-career');if(el)el.innerHTML='<span class="career-icon">'+(CAREER_ICONS[S.career.current]||'📖')+'</span><span class="career-label">'+S.career.label+'</span>'}
+function updatePanelRelationships(){const el=$('#panel-relationships');if(!el)return;let h='';REL_KEYS.forEach(k=>{const r=S.relationships[k];h+='<div class="rel-item"><span class="rel-icon">'+r.icon+'</span><div class="rel-info"><span class="rel-name">'+r.name+'</span><span class="rel-status">'+(REL_STATUS_MAP[r.status]||r.status)+'</span><div class="rel-bar-bg"><div class="rel-bar-fill" style="width:'+r.score+'%"></div></div></div></div>'});el.innerHTML=h}
+function updatePanelMoments(){const el=$('#panel-moments');if(!el)return;let h='';S.keyMoments.forEach(m=>{h+='<div class="moment-item"><span class="moment-icon">'+m.icon+'</span><span class="moment-text">'+m.title+'：'+m.choice+'</span></div>'});if(!h)h='<div class="moment-item"><span class="moment-text" style="color:var(--c-t3)">暂无记录</span></div>';el.innerHTML=h}
+/* ====== MAIN CHAPTERS — 7 phases, V4 enhanced ====== */
+const MAIN_CHAPTERS=[
+{id:'phase0',phase:0,number:'PHASE 00',title:'童年',period:'1977 – 1989',scenes:[
+{id:'phase0_1',narrative:['1977年，你出生在江苏连云港。海风咸湿，港口吞吐着远洋货轮，也吞吐着你对远方的想象。父亲是知识分子，母亲是老师，日子平淡而体面。','十二岁那年，父亲做了一个决定——举家移民加拿大。但也有另一种可能：留在连云港，在中国改革开放的浪潮中寻找自己的位置。或者，更冒险一点——独自去上海闯荡。'],choice:{prompt:'1989年，你十二岁。父亲的移民签证批下来了，但你也有别的想法——',options:[
+{label:'A',text:'随全家移民加拿大，去一个完全陌生的世界重新开始',hint:'真正的冒险，从离开开始',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,reputation:0,compliance:5,network:5,family:5,resilience:0},flag:'prologue_dest',flagVal:'canada',scoreEffect:{aggressive:1,compliance:1,gambling:0,family:1,idealism:0},relEffects:{mom:5,xiaoyu:-10},keyMoment:{phase:0,title:'离开故土',choice:'随全家移民加拿大',icon:'✈️'}},
+{label:'B',text:'留在连云港，在国内读书成长，等中国互联网时代来临',hint:'故土难离，也许机会就在脚下',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,reputation:3,compliance:8,network:-3,family:-3,resilience:0},flag:'prologue_dest',flagVal:'china',earlyExit:'china',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:2,idealism:0},relEffects:{mom:-5,xiaoyu:5},keyMoment:{phase:0,title:'留在故土',choice:'留在连云港',icon:'🏠'}},
+{label:'C',text:'独自去上海闯荡，在这个中国最前沿的城市碰运气',hint:'少年出远门，半是勇气半是莽',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-8,reputation:2,compliance:-3,network:8,family:-5,resilience:0},flag:'prologue_dest',flagVal:'shanghai',earlyExit:'shanghai',scoreEffect:{aggressive:3,compliance:-1,gambling:1,family:0,idealism:0},relEffects:{mom:-15,xiaoyu:-10},keyMoment:{phase:0,title:'远走他乡',choice:'独自去上海',icon:'🏙️'}}
+]}},
+{id:'phase0_1b',condition:cm=>cm.prologue_dest==='canada'||cm.prologue_dest==='shanghai',narrative:s=>s.choiceMap.prologue_dest==='canada'?['温哥华的第一个冬天，隔壁搬来一家华人。有个女孩叫小雨，和你同龄，也是刚从国内来的。她教你用英文点快餐，你教她做连云港的炒面。两个异乡的孩子，在陌生的城市里成了彼此的锚。','小雨喜欢在图书馆角落看书，你路过时总会偷看她一眼。她发现了，就冲你笑。']:['到上海后，你在弄堂里认识了一个叫小雨的女孩。她家开早餐铺，你每天早上路过都会买一根油条。她偷偷多给你加个鸡蛋，你说"下次还钱"，但从来不还。'],choice:{prompt:'关于小雨——',options:[
+{label:'A',text:'约她一起放学回家，聊聊各自的故事',hint:'友情的起点',hintClass:'hint-safe',btnClass:'choice-safe',effects:{family:2,network:3},relEffects:{xiaoyu:10}},
+{label:'B',text:'有点害羞，偷偷关注但不主动搭话',hint:'默默守望',hintClass:'',btnClass:'',effects:{resilience:2},relEffects:{xiaoyu:3}},
+{label:'C',text:'太忙了，没时间想这些',hint:'错过',hintClass:'',btnClass:'',effects:{asset:2,network:2},relEffects:{xiaoyu:-5}}
+]}},
+{id:'phase0_2',condition:cm=>cm.prologue_dest==='canada'||cm.prologue_dest==='shanghai',narrative:s=>s.choiceMap.prologue_dest==='canada'?['温哥华的冬天比连云港冷得多。语言不通，学历不被承认，曾经的体面一夜归零。母亲在制衣厂踩缝纫机，父亲去餐馆端盘子。你放学后站在街角，看着同班同学被家长开车接走。','家里的经济压力越来越大。你刚满十六岁，面前有几条路——']:['你到了上海。弄堂里的烟火气、外滩的灯火、陆家嘴的工地——这座城市在狂飙突进。你寄住在姑妈家，每天挤两小时公交上学，学着听懂吴侬软语和普通话的区别。','家里的经济压力越来越大。你刚满十六岁，面前有几条路——'],choice:{prompt:'十六岁，你需要自己做一些决定了——',options:[
+{label:'A',text:'去麦当劳打工，每小时几块钱，帮家里分担经济压力',hint:'务实，但可能耽误学业和更大的机会',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:8,reputation:-3,compliance:5,network:5,family:5,resilience:3},flag:'prologue_work',flagVal:'mcdonalds',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:2,idealism:0}},
+{label:'B',text:'拒绝打工，拼命读书拿奖学金，赌一个更远的未来',hint:'苦读是另一种赌注',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,reputation:5,compliance:0,network:-3,family:-2,resilience:5},flag:'prologue_work',flagVal:'study',scoreEffect:{aggressive:2,compliance:1,gambling:0,family:0,idealism:1},careerEffect:{path:'academic',level:0}},
+{label:'C',text:'自学编程做外包，在网上接活，用技术赚钱',hint:'技术改变命运，但一个人走夜路不容易',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:3,reputation:3,compliance:-2,network:8,family:-2,resilience:3},flag:'prologue_work',flagVal:'freelance',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:1},careerEffect:{path:'tech',level:0}}
+]}}
+]},
+{id:'phase1',phase:1,number:'PHASE 01',title:'少年',period:'1989 – 1997',scenes:[
+{id:'phase1_1',narrative:['不管选了哪条路，有一件事改变了你的一生——你第一次接触了电脑。那是一台笨重的 IBM 兼容机，显示器是绿字的。','你第一次在命令行里打出 "Hello World" 的时候，感觉整个世界的密码在你面前展开。这不是课本上的知识，这是可以建造东西的魔法。','你开始疯狂地自学编程。Basic，Pascal，C。书是从图书馆借的，常常逾期。屏幕上的绿光映在你十六岁的脸上，你忘记了时间。'],choice:{prompt:'你已经在编程上花了无数个深夜，但身边没有人理解你在做什么。你会——',options:[
+{label:'A',text:'坚持编程，这是你唯一擅长且热爱的事，不在乎别人怎么看',hint:'孤独，但忠于自己',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-2,reputation:3,compliance:-2,network:5,family:-2,resilience:5},flag:'prologue_code',flagVal:'persist',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:2},keyMoment:{phase:1,title:'坚持编程',choice:'不管别人怎么看',icon:'💻'}},
+{label:'B',text:'听劝先读完大学，拿到文凭再考虑这些疯狂的想法',hint:'安全，但可能错过窗口期',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,reputation:0,compliance:5,network:-2,family:3,resilience:2},flag:'prologue_code',flagVal:'comply',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:0}},
+{label:'C',text:'边读书边做项目，两头都不放弃，用项目收入证明自己',hint:'最累的路，但也最不后悔',hintClass:'',btnClass:'',effects:{asset:2,reputation:2,compliance:1,network:3,family:0,resilience:3},flag:'prologue_code',flagVal:'both',scoreEffect:{aggressive:1,compliance:1,gambling:0,family:0,idealism:1},careerEffect:{path:'tech',level:0}}
+]}},
+{id:'phase1_1b',narrative:['高中里，你认识了一个叫阿杰的人。他坐在你后面一排，上课传纸条，下课翻墙出去打游戏。他成绩一般，但鬼点子特别多。','他看了你写的代码，说："你这些东西能卖钱吗？"你愣了一下——你从来没想过代码能卖钱。'],choice:{prompt:'阿杰的建议——',options:[
+{label:'A',text:'和阿杰合作，他找客户你写代码，搞个小工作室',hint:'伙伴的力量',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,network:8,compliance:-2,family:-2,resilience:2},relEffects:{ajie:15}},
+{label:'B',text:'谢谢他的建议，但自己一个人更自在',hint:'独行侠',hintClass:'',btnClass:'',effects:{resilience:3,network:-2},relEffects:{ajie:3}},
+{label:'C',text:'觉得他在瞎扯，专心读书要紧',hint:'不同的路',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:3,reputation:2},relEffects:{ajie:-5}}
+]}},
+{id:'phase1_2',narrative:['大学里，你如饥似渴地学习。数据结构、算法、操作系统——这些课程对别人来说是考试，对你来说是武器。','但更重要的是，你开始理解一件事：代码不只是工具，代码是思维方式。每个bug都是一次逻辑的失败，每次编译通过都是一次对世界的理解加深。'],choice:{prompt:'大学即将结束，你的下一步——',options:[
+{label:'A',text:'申请北美名校研究生，用学历打开更大的门',hint:'学术路线，更扎实的起点',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-3,reputation:5,compliance:5,network:3,family:2,resilience:0},flag:'ch1_education',flagVal:'grad',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:1},careerEffect:{path:'academic',level:0}},
+{label:'B',text:'直接找工作，用实战经验代替学历',hint:'更早进入社会，但天花板可能更低',hintClass:'',btnClass:'',effects:{asset:5,reputation:0,compliance:2,network:5,family:0,resilience:3},flag:'ch1_education',flagVal:'work',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:0},careerEffect:{path:'tech',level:0}},
+{label:'C',text:'自己创业，趁年轻拼一把',hint:'最早出发，但也最容易翻车',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,reputation:2,compliance:-3,network:8,family:-3,resilience:5},flag:'ch1_education',flagVal:'startup',scoreEffect:{aggressive:3,compliance:-1,gambling:1,family:0,idealism:1},careerEffect:{path:'business',level:0}}
+]}},
+{id:'phase1_2b',narrative:['大三那年，你选修了一门计算机科学的研讨课。讲课的王教授，头发花白但眼神锐利，他不是那种只会念PPT的老师——他在硅谷干过十年，见过浪潮起落。','课后你鼓起勇气去问他问题，他看了你的代码，沉默了一会儿，说："你有天赋，但天赋不等于方向。想想你到底想用技术做什么。"'],choice:{prompt:'王教授的话——',options:[
+{label:'A',text:'成为他的研究生，跟着他做研究',hint:'名师出高徒',hintClass:'hint-safe',btnClass:'choice-safe',effects:{reputation:5,compliance:3,network:3,resilience:2},relEffects:{prof:15},careerEffect:{path:'academic',level:0}},
+{label:'B',text:'虚心请教，但走自己的路',hint:'感恩但不依附',hintClass:'',btnClass:'',effects:{resilience:3,network:2},relEffects:{prof:5}},
+{label:'C',text:'觉得学术太慢，不如自己摸索',hint:'实践出真知',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:2,network:-2,compliance:-2},relEffects:{prof:-5}}
+]}},
+{id:'phase1_3',narrative:['不是每一天都有重大抉择。有时候，人生就藏在那些看似普通的瞬间里。','今天放学很早。夕阳把街道染成金色，路边的梧桐树在风中沙沙作响。你走在回家的路上，耳机里放着那首听了一百遍的歌。'],choice:{prompt:'放学后，你——',options:[
+{label:'A',text:'陪母亲散步聊天，听她讲那些老故事',hint:'平淡，但温暖',hintClass:'hint-safe',btnClass:'choice-safe',effects:{family:5,resilience:3},flag:'phase1_daily',flagVal:'family',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:2,idealism:0},relEffects:{mom:5}},
+{label:'B',text:'和朋友去网吧通宵，在游戏和代码中挥霍夜晚',hint:'快乐，但明天会困',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-2,network:5,family:-2,compliance:-1},flag:'phase1_daily',flagVal:'internet',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:0},relEffects:{ajie:5,mom:-3}},
+{label:'C',text:'独自在房间看书思考，和自己对话',hint:'安静，但能听到内心的声音',hintClass:'',btnClass:'',effects:{resilience:5,network:-2},flag:'phase1_daily',flagVal:'alone',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:0,idealism:2}}
+]}}
+]},{id:'phase2',phase:2,number:'PHASE 02',title:'职业起步',period:'1997 – 2005',scenes:[
+{id:'phase2_1',narrative:['麦吉尔大学计算机系毕业，你拿到了 Bloomberg 纽约总部的 offer。曼哈顿下城，玻璃幕墙，工牌上的照片比本人精神。年薪十万美元起步，对一个移民孩子来说，这已经是另一个星球。','你负责构建交易系统。那些跳动的数字、闪烁的红绿、毫秒级的延迟——你第一次理解了"速度"在金融世界的意义。','然后有一天，你在书店翻到一本书——《富爸爸穷爸爸》。罗伯特·清崎说，打工永远不可能让你真正自由，只有资产才能。你站在书店里，手里拿着这本薄薄的书，感觉被人扇了一耳光。'],choice:{prompt:'你有一份别人羡慕的高薪工作，但书里的那句话像钉子一样扎在脑子里。你会——',options:[
+{label:'A',text:'继续留在 Bloomberg，稳定高薪，慢慢积累资本和经验',hint:'安全，但可能永远只是打工者',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:10,reputation:3,compliance:8,network:5,family:-3,resilience:0},flag:'ch1_career',flagVal:'stay',earlyExit:'bloomberg',scoreEffect:{aggressive:0,compliance:3,gambling:0,family:0,idealism:0},careerEffect:{path:'finance',level:1},relEffects:{lisa:5},keyMoment:{phase:2,title:'金笼之选',choice:'留在Bloomberg',icon:'🏦'}},
+{label:'B',text:'辞职，用积蓄去创业——哪怕从零开始',hint:'危险，但可能打开新世界',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-15,reputation:-5,compliance:-3,network:0,family:-3,resilience:5},flag:'ch1_career',flagVal:'quit',scoreEffect:{aggressive:3,compliance:-2,gambling:0,family:0,idealism:2},careerEffect:{path:'crypto',level:0},keyMoment:{phase:2,title:'跳出金笼',choice:'辞职创业',icon:'🔥'}},
+{label:'C',text:'不辞职，但开始做副业——白天上班，晚上搞自己的项目',hint:'两手抓，但可能两头都做不好',hintClass:'',btnClass:'',effects:{asset:2,reputation:0,compliance:2,network:5,family:-2,resilience:3},flag:'ch1_career',flagVal:'side',scoreEffect:{aggressive:1,compliance:1,gambling:0,family:0,idealism:1},careerEffect:{path:'tech',level:1},keyMoment:{phase:2,title:'双线作战',choice:'白天上班晚上搞项目',icon:'⚡'}}
+]}},
+{id:'phase2_1b',condition:cm=>cm.ch1_career==='stay',narrative:['在 Bloomberg 的第三年，你认识了 Lisa。她是交易部门的分析师，棕色长发，笑起来眼睛弯弯的。午休时你们经常一起在楼下咖啡厅吃饭。','她对你的代码能力很佩服，你也对她对市场的直觉感到惊叹。她是第一个既理解你的技术世界又理解金融世界的人。'],choice:{prompt:'关于 Lisa——',options:[
+{label:'A',text:'主动约她周末一起参加金融科技论坛',hint:'志同道合',hintClass:'hint-danger',btnClass:'choice-danger',effects:{network:5,reputation:3},relEffects:{lisa:12}},
+{label:'B',text:'保持同事关系，工作场合之外不主动',hint:'职业边界',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:3},relEffects:{lisa:3}},
+{label:'C',text:'在工作上多帮她，用实力赢得尊重',hint:'用能力说话',hintClass:'',btnClass:'',effects:{reputation:5,network:3},relEffects:{lisa:8}}
+]}},
+{id:'phase2_2',condition:cm=>cm.ch1_career!=='stay',narrative:['你开始做不一样的事——你迷上了扑克。不是赌场的轮盘，而是德州扑克。概率、博弈、读人。在牌桌上，你遇到了各种各样的人——华尔街的交易员、硅谷的创业者、拉斯维加斯的职业选手。','他们教你一件事：真正赚钱的人，不是靠工资，而是靠在别人看不见的地方下注。你开始写扑克软件，在线扑克正处在法律的灰色地带，但流量惊人。','你同时在做四五个项目，白天写代码，晚上打牌，周末研究市场。你二十六岁，没有社交生活，但银行账户里的数字在增长。'],choice:{prompt:'你的技术能力在增长，面前有几条不同的路——',options:[
+{label:'A',text:'全身投入扑克软件，这是一个巨大的灰色市场，先赚再说',hint:'快速扩张，但走在法律边缘',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:15,reputation:-5,compliance:-10,network:5,family:-3,resilience:-2},flag:'ch1_project',flagVal:'poker',scoreEffect:{aggressive:2,compliance:-2,gambling:2,family:0,idealism:0},careerEffect:{path:'business',level:1}},
+{label:'B',text:'做外汇交易系统，更合规，用技术能力切入传统金融',hint:'稳健，但天花板可能不够高',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,reputation:5,compliance:5,network:3,family:2,resilience:2},flag:'ch1_project',flagVal:'forex',scoreEffect:{aggressive:1,compliance:2,gambling:0,family:1,idealism:0},careerEffect:{path:'finance',level:1}},
+{label:'C',text:'加入一个加密货币初创团队，这个行业刚起步，机会无限',hint:'未知的领域，可能一无所有也可能改变世界',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,reputation:-2,compliance:-5,network:10,family:-2,resilience:3},flag:'ch1_project',flagVal:'crypto',scoreEffect:{aggressive:2,compliance:-1,gambling:1,family:0,idealism:1},careerEffect:{path:'crypto',level:0}}
+]}},
+{id:'phase2_2b',condition:cm=>cm.ch1_career!=='stay',narrative:['在一个牌局上，你遇到了老陈。他四十多岁，穿着普通，说话慢悠悠，但牌技惊人。后来你才知道，他是地下钱庄的中间人，专门帮人做跨境资金转移。','他对你的技术能力很感兴趣："你写的那个交易系统，如果稍微改改，能做的事情可多了。"他看着你的眼神，像猎人在评估猎物——也像导师在发现天才。'],choice:{prompt:'老陈的提议——',options:[
+{label:'A',text:'好奇，听听他怎么说',hint:'灰色地带的入口',hintClass:'hint-danger',btnClass:'choice-danger',effects:{network:5,compliance:-5},relEffects:{chen:10}},
+{label:'B',text:'礼貌拒绝，这水太深',hint:'保持距离',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:5},relEffects:{chen:-5}},
+{label:'C',text:'不置可否，留个联系方式',hint:'观望',hintClass:'',btnClass:'',effects:{network:2},relEffects:{chen:3}}
+]}},
+{id:'phase2_3',narrative:['2001年9月11日。你在 Bloomberg 办公室看着电视画面——双子塔倒塌。浓烟、尖叫、奔跑的人群。整个世界在那一刻改变了。','你身边的人开始打电话给家人，有人哭了，有人沉默。你站在那里，感觉脚下的地面在震动——不是真的在震动，但你知道，一切都不一样了。'],choice:{prompt:'9/11改变了很多人对世界的看法，也改变了你——',options:[
+{label:'A',text:'觉得世界太不可预测，要更努力积累安全垫',hint:'安全感来自准备',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,compliance:3,resilience:3,family:2},scoreEffect:{compliance:1,family:1},relEffects:{mom:3}},
+{label:'B',text:'觉得既有的体系脆弱不堪，新的秩序正在诞生',hint:'旧世界的裂缝里长出新世界',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:2,network:2},scoreEffect:{idealism:2,aggressive:1}},
+{label:'C',text:'只觉得人生苦短，想做什么就去做',hint:'活在当下',hintClass:'',btnClass:'',effects:{compliance:-2,resilience:-2,network:3},scoreEffect:{aggressive:2,gambling:1}}
+]}}
+]},
+{id:'phase3',phase:3,number:'PHASE 03',title:'觉醒',period:'2005 – 2013',scenes:[
+{id:'phase3_1',narrative:['2013年，一场牌局上，有人提到了一个词——比特币。你当时以为是另一个互联网泡沫。但回到家，你开始读白皮书。中本聪。工作量证明。去中心化。2100万枚上限。','你越读越兴奋。这不只是货币，这是信任机制的革命。你开始在各个交易所买入，价格从几十美元到几百美元，你眼看着这个数字资产在你面前膨胀。','然后你做了一个疯狂的决定——你想把所有积蓄甚至房产都换成比特币。身边所有人都觉得你疯了。母亲打来电话，语气里是克制的恐慌："你爸说……你是不是被骗了？"'],choice:{prompt:'比特币在那个时刻充满了不确定性，你的选择将决定接下来的一切——',options:[
+{label:'A',text:'卖房梭哈比特币，all in 这个你相信的未来',hint:'极端风险，但可能带来极端回报',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-20,reputation:-10,compliance:-5,network:-5,family:-5,resilience:5},flag:'ch2_btc',flagVal:'allin',scoreEffect:{aggressive:3,compliance:-2,gambling:2,family:-1,idealism:1},careerEffect:{path:'crypto',level:1},relEffects:{mom:-10,prof:5},keyMoment:{phase:3,title:'比特币之赌',choice:'卖房梭哈',icon:'₿'}},
+{label:'B',text:'积蓄稳健投资，只拿出一部分投入比特币，保留安全底线',hint:'稳健，即便亏损也不会归零',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,reputation:3,compliance:5,network:0,family:3,resilience:2},flag:'ch2_btc',flagVal:'partial',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:0},relEffects:{mom:3}},
+{label:'C',text:'不碰比特币，把钱投进房产，做更"正常"的投资',hint:'最安全，但可能错过整个时代',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:8,reputation:5,compliance:8,network:-3,family:5,resilience:0},flag:'ch2_btc',flagVal:'realestate',scoreEffect:{aggressive:-1,compliance:3,gambling:0,family:2,idealism:0},careerEffect:{path:'business',level:1},relEffects:{mom:5}}
+]}},
+{id:'phase3_2',narrative:s=>{const p=['2013年底，比特币冲上1000美元。你觉得自己是天才。但2014年，价格开始崩塌——800、600、400、300……投入的资产大幅缩水。','论坛上、聊天室里，到处是恐慌的声音。"比特币已死"的报道每周出现。你认识的一些人已经割肉离场。'];if(s.stats.family>60)p.push('暴跌的夜晚，你拨通了母亲的电话。她不懂比特币，但她听出了你声音里的疲惫。"钱没了可以再赚，"她说，"但你要好好的。"挂了电话，你的手还在发抖，但心里有了一根锚。');if(s.stats.network>70)p.push('暴跌的夜晚，你的手机响个不停——那些币圈的朋友，有的在崩溃，有的在讨论抄底。一个老友发来消息："兄弟，你还在吗？"简单四个字，但你知道他不是在问你的仓位。');return p},choice:{prompt:'你的比特币资产已经暴跌70%。接下来的操作——',options:[
+{label:'A',text:'钻石手持有。真正的信仰不需要止损，只需要时间',hint:'可能归零，也可能王者归来',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,reputation:5,compliance:-3,network:3,family:-2,resilience:5},flag:'ch2_hold',flagVal:'diamond',scoreEffect:{aggressive:2,compliance:-1,gambling:1,family:0,idealism:1},keyMoment:{phase:3,title:'钻石手',choice:'死拿不卖',icon:'💎'}},
+{label:'B',text:'割肉止损，先保住剩下的，以后再说',hint:'止损是纪律，但可能卖在黎明前',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,reputation:-5,compliance:3,network:-3,family:2,resilience:-3},flag:'ch2_hold',flagVal:'sell',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:1,idealism:0}},
+{label:'C',text:'加仓抄底！别人恐惧我贪婪，现在是最好的机会',hint:'逆势加仓，要么封神要么归零',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-15,reputation:-3,compliance:-5,network:3,family:-3,resilience:8},flag:'ch2_hold',flagVal:'buy_more',scoreEffect:{aggressive:3,compliance:-2,gambling:2,family:0,idealism:0}}
+]}},
+{id:'phase3_3',narrative:s=>s.stats.family<25?['一个深夜，你接到了父亲的电话。声音比平时苍老了很多——母亲病了，很严重。你需要回去。','在医院的走廊里，消毒水的气味和惨白的灯光让你想起小时候生病的日子。母亲躺在病床上，看见你来了，第一句话是："你吃饭了吗？"','你坐在走廊的长椅上，思考着人生的意义。那些代码、那些数字、那些K线——在这一刻都变得遥远而无关紧要。']:s.stats.network>65?['一次行业聚会上，你遇到了一个关键人物——她叫何一，曾经在一下科技做副总裁，对加密货币有自己独特的理解。','你们聊了很久，从比特币的技术原理聊到行业未来。她的眼里有光——不是投机者的贪婪之光，而是相信某种可能性的坚定之光。','"总有一天，"她说，"会有人做出一个真正全球化的交易所。"你看着她，忽然觉得这个"总有一天"也许没有那么远。']:['一个普通的夜晚，你独自面对屏幕上的代码和市场数据。窗外是城市的灯火，室内只有显示器的蓝光。','你已经连续工作了十八个小时。你想起小时候在连云港的夜晚，海风从窗户吹进来，带着盐的味道。你需要在坚持和休息之间做出选择。'],choice:s=>s.stats.family<25?{prompt:'母亲病了。你需要做出选择——',options:[
+{label:'A',text:'放下一切回国照顾，家人的事比什么都重要',hint:'回归，但可能错过关键时机',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-8,network:-5,family:8,resilience:-5},flag:'phase3_life',flagVal:'return_home',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:3,idealism:1},relEffects:{mom:10}},
+{label:'B',text:'安排好护理，远程关注，继续工作',hint:'理性，但心里会不安',hintClass:'',btnClass:'',effects:{asset:-2,family:-3,resilience:3,compliance:2},flag:'phase3_life',flagVal:'remote_care',scoreEffect:{aggressive:1,compliance:1,gambling:0,family:0,idealism:0},relEffects:{mom:-5}},
+{label:'C',text:'回去一趟，但尽快回来——你还有事业要拼',hint:'两头兼顾，但可能两头都不够',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,network:2,family:3},flag:'phase3_life',flagVal:'brief_visit',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:1,idealism:0},relEffects:{mom:5}}
+]}:s.stats.network>65?{prompt:'何一的话还在你脑子里。你会——',options:[
+{label:'A',text:'保持联系，也许未来会有合作的机会',hint:'人脉，是最有价值的资产',hintClass:'hint-safe',btnClass:'choice-safe',effects:{network:10,reputation:5,resilience:2},flag:'phase3_life',flagVal:'keep_contact',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:0,idealism:1}},
+{label:'B',text:'邀请她一起做点什么，机会不等人',hint:'当机立断',hintClass:'hint-danger',btnClass:'choice-danger',effects:{network:8,reputation:3,compliance:-3,family:-2,resilience:3},flag:'phase3_life',flagVal:'collaborate',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:1}},
+{label:'C',text:'礼貌地交换了联系方式，暂时不做任何决定',hint:'观望，但可能错过窗口',hintClass:'',btnClass:'',effects:{network:3,compliance:2},flag:'phase3_life',flagVal:'wait',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:0}}
+]}:{prompt:'深夜独自面对屏幕，你会——',options:[
+{label:'A',text:'继续工作，睡意是弱者的借口',hint:'坚持，但透支的代价总有一天要还',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:3,reputation:2,compliance:-2,family:-3,resilience:-5},flag:'phase3_life',flagVal:'push_on',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:0},relEffects:{mom:-3}},
+{label:'B',text:'关掉电脑，给自己一个完整的休息',hint:'休息是为了走更远的路',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-2,family:2,resilience:5},flag:'phase3_life',flagVal:'rest',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:1,idealism:0}},
+{label:'C',text:'给家人打个电话，听听他们的声音',hint:'有时候，你需要被提醒为什么出发',hintClass:'',btnClass:'',effects:{family:5,resilience:3},flag:'phase3_life',flagVal:'call_home',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:2,idealism:0},relEffects:{mom:5}}
+]}}
+]},{id:'phase4',phase:4,number:'PHASE 04',title:'豪赌',period:'2013 – 2017',scenes:[
+{id:'phase4_1',narrative:['2014年初，一个猎头找到了你。Mt. Gox——当时世界上最大的比特币交易所——正在寻找新的CEO。这个平台占据了全球70%的交易量，但管理混乱，技术老旧，负债累累。','你飞到东京，见到了Mark Karpelès。他看起来疲惫而心不在焉。你看到代码库的那一刻就明白了——这个平台随时可能出事。但这也是一个机会：掌控全球最大的加密货币交易所，等于站在行业的最中心。'],choice:{prompt:'Mt. Gox 给你开出了丰厚的条件。但你的直觉告诉你，这里的水比看起来深得多。你会——',options:[
+{label:'A',text:'接受 offer，成为 Mt. Gox CEO，站在行业中心',hint:'巨大机会，但平台像一颗定时炸弹',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:10,reputation:10,compliance:-15,network:15,family:-5,resilience:-5},flag:'ch3_mtgox',flagVal:'accept',earlyExit:'mtgox',scoreEffect:{aggressive:3,compliance:-3,gambling:1,family:0,idealism:0},relEffects:{lisa:-5,chen:5},keyMoment:{phase:4,title:'深渊之邀',choice:'接受Mt.Gox',icon:'💣'}},
+{label:'B',text:'拒绝，这个平台的隐患太大了，不值得冒险',hint:'放弃近在眼前的大机会',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-5,reputation:5,compliance:10,network:-5,family:3,resilience:5},flag:'ch3_mtgox',flagVal:'reject',scoreEffect:{aggressive:0,compliance:3,gambling:0,family:1,idealism:0},keyMoment:{phase:4,title:'拒绝诱惑',choice:'拒绝Mt.Gox',icon:'🚫'}},
+{label:'C',text:'先去深入考察一两周，看看能不能在不完全进入的情况下了解内情',hint:'谨慎但不放弃，但时间可能不等人',hintClass:'',btnClass:'',effects:{asset:-2,reputation:3,compliance:5,network:5,resilience:3},flag:'ch3_mtgox',flagVal:'investigate',scoreEffect:{aggressive:1,compliance:1,gambling:0,family:0,idealism:0}}
+]}},
+{id:'phase4_2',condition:cm=>cm.ch3_mtgox!=='accept',narrative:['不管你是否接下了 Mt. Gox 的 offer，那个平台最终还是塌了——85万个比特币不翼而飞，Mark Karpelès 被捕，无数投资者血本无归。','你去了 OKCoin，担任 CTO。但你和创始人的理念越来越不合——你想要全球化，他只想守住中国市场。一年后你离开了。','2015年，一个叫 Vitalik 的俄罗斯裔加拿大少年找到了你。他在做一个叫以太坊的项目，正在ICO募资。他眼里有光，代码还只是白皮书。以太坊的代币价格不到一美元。'],choice:{prompt:'Vitalik 站在你面前，向你推销以太坊。你的直觉告诉你这个年轻人不简单——',options:[
+{label:'A',text:'全力投资以太坊ICO，把大赌注押在这个年轻人的愿景上',hint:'以太坊可能成为下一个比特币，也可能归零',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:10,reputation:5,compliance:-5,network:10,family:-2,resilience:3},flag:'ch3_eth',flagVal:'allin',scoreEffect:{aggressive:2,compliance:-1,gambling:2,family:0,idealism:1},relEffects:{ajie:5,prof:3}},
+{label:'B',text:'小额试水，投一点但不把身家压上去',hint:'有限的暴露，保留了参与的可能',hintClass:'',btnClass:'',effects:{asset:3,reputation:2,compliance:2,network:3,resilience:2},flag:'ch3_eth',flagVal:'dip',scoreEffect:{aggressive:1,compliance:1,gambling:0,family:0,idealism:0}},
+{label:'C',text:'放弃，专注自己更确定的计划，不碰这个不靠谱的项目',hint:'错过以太坊，但避免了不确定的风险',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-3,reputation:-3,compliance:3,network:-5,family:2,resilience:0},flag:'ch3_eth',flagVal:'skip',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:1,idealism:0}}
+]}},
+{id:'phase4_3',narrative:['2017年夏，上海，一家火锅店。你和几个朋友围坐在翻滚的红油锅底旁，啤酒瓶摆了一桌。有人说起ICO——Initial Coin Offering，一种全新的融资方式。','你说："如果做一个只做币币交易的平台，不支持法币，全球化运营，会怎样？"桌上沉默了三秒，然后有人拍桌："那就干啊！"','你花了三天写白皮书。三天。行业里有人花半年写的白皮书没人看，你三天的白皮书后来融了1500万美元。那时候，市场疯狂到只要有白皮书就能融钱。'],choice:{prompt:'币安需要启动。你面前有几条路——',options:[
+{label:'A',text:'发行 BNB 代币，通过 ICO 快速融资并建立社区',hint:'ICO是灰色地带，但速度和社区效应惊人',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:20,reputation:15,compliance:-15,network:15,family:-5,resilience:3},flag:'ch4_launch',flagVal:'ico',scoreEffect:{aggressive:3,compliance:-2,gambling:1,family:0,idealism:1},careerEffect:{path:'crypto',level:2},keyMoment:{phase:4,title:'创业之路',choice:'ICO启动币安',icon:'🚀'}},
+{label:'B',text:'用自己的积蓄缓慢启动，自建交易所，不碰ICO',hint:'慢但干净，但可能被竞争对手超越',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-10,reputation:5,compliance:10,network:-5,family:3,resilience:5},flag:'ch4_launch',flagVal:'bootstrap',scoreEffect:{aggressive:0,compliance:3,gambling:0,family:1,idealism:0},careerEffect:{path:'business',level:2}},
+{label:'C',text:'不自己干，加入一个已有交易所做合伙人，借力起飞',hint:'不用从零开始，但可能失去掌控权',hintClass:'',btnClass:'',effects:{asset:5,reputation:5,compliance:3,network:10,family:0,resilience:2},flag:'ch4_launch',flagVal:'join',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:0},careerEffect:{path:'finance',level:2}}
+]}}
+]},
+{id:'phase5',phase:5,number:'PHASE 05',title:'帝国',period:'2017 – 2021',scenes:[
+{id:'phase5_1',narrative:['币安上线了。第一天交易量不大，但口碑传播得很快。多语言支持、低手续费、流畅的体验——你之前所有的积累，都变成了这个平台的基因。','然后，2017年9月4日，中国七部委联合发布公告——ICO是非法融资，所有加密货币交易平台必须停止运营。你记得那天下午，团队群里的消息刷了屏，全是恐慌和疑问。','更糟糕的是，一些用户因为市场暴跌产生了亏损，他们把怒火转向了币安。客服系统里涌入成千上万的投诉和威胁。你面临一个关乎存亡的抉择。'],choice:{prompt:'9·4禁令之下，用户亏损严重，币安面临生存危机。你会——',options:[
+{label:'A',text:'拿出公司资金补偿用户损失，保住信任和口碑',hint:'短期出血，但可能赢得长期忠诚',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-15,reputation:20,compliance:5,network:15,family:0,resilience:5},flag:'ch4_crisis',flagVal:'compensate',scoreEffect:{aggressive:1,compliance:2,gambling:0,family:1,idealism:1},keyMoment:{phase:5,title:'危中取信',choice:'补偿用户',icon:'⚖️'},relEffects:{ajie:5,mom:3}},
+{label:'B',text:'拒绝补偿，保住公司现金流，全力出海自保',hint:'自保优先，但可能失去用户信任',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:10,reputation:-15,compliance:-5,network:-10,family:-3,resilience:3},flag:'ch4_crisis',flagVal:'protect',scoreEffect:{aggressive:1,compliance:-1,gambling:0,family:0,idealism:0},relEffects:{ajie:-3,chen:5}},
+{label:'C',text:'不补偿也不出海，转型做去中心化交易所(DEX)，彻底规避监管',hint:'最激进的技术路线，但当时DEX还不成熟',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-8,reputation:5,compliance:-10,network:5,family:-2,resilience:5},flag:'ch4_crisis',flagVal:'dex',scoreEffect:{aggressive:2,compliance:-2,gambling:1,family:0,idealism:2},careerEffect:{path:'tech',level:2},relEffects:{prof:5}}
+]}},
+{id:'phase5_2',narrative:s=>{const b=[];if(s.pathOrigin==='china')b.push('你带着国内运营的经验和教训，在海外重新开始。九四禁令逼你出了国门，但也让你看到了更大的世界。');else if(s.pathOrigin==='shanghai')b.push('上海的弄堂教会你什么是生存，现在你要在一个更大的棋盘上验证。从国内出海，你比任何人都更懂中国用户的需求。');else b.push('从Bloomberg辞职的那一刻，你就知道没有回头路。九四禁令反而成了你的契机——当别人退缩的时候，你选择了前进。');b.push('币安从中国出逃后，你做了一个所有人都不理解的决定——不要总部。团队散布在全球各地，你本人每个季度换一个城市。东京、新加坡、迪拜、马耳他……');b.push('这种"游牧式"运营让监管者头疼，但让币安灵活得像水。2021年，币安日交易量超过760亿美元，成为全球最大的加密货币交易所。');b.push('福布斯把你排在了华人富豪榜的前列。但与此同时，美国SEC的传票也开始出现在你的律师邮箱里。');return b},choice:{prompt:'全球媒体的采访邀请雪片般飞来，而监管的压力也在收紧。你会——',options:[
+{label:'A',text:'高调接受采访和公开活动，做行业的代言人',hint:'扩大影响力，但也放大了监管的靶心',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,reputation:15,compliance:-10,network:15,family:-5,resilience:3},flag:'ch5_public',flagVal:'public',scoreEffect:{aggressive:2,compliance:-2,gambling:0,family:0,idealism:0},careerEffect:{path:'crypto',level:3},relEffects:{xiaoyu:-5,lisa:5}},
+{label:'B',text:'保持低调，减少公开露面，专注于技术和产品',hint:'降低风险，但可能失去行业话语权',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:0,reputation:-5,compliance:5,network:-5,family:3,resilience:3},flag:'ch5_public',flagVal:'lowkey',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:0},relEffects:{mom:5}},
+{label:'C',text:'主动示好监管机构，邀请对话，争取"被理解"的空间',hint:'示好不一定有效，但至少不是对抗',hintClass:'',btnClass:'',effects:{asset:-3,reputation:5,compliance:10,family:0,resilience:2},flag:'ch5_public',flagVal:'engage',scoreEffect:{aggressive:0,compliance:3,gambling:0,family:0,idealism:1},careerEffect:{path:'finance',level:2}}
+]}},
+{id:'phase5_3',narrative:s=>s.stats.compliance<25&&s.stats.asset>70?['深夜，一个你信任的合作伙伴找到了你。他的声音压得很低。','"有一个机会，"他说，"通过一个漏洞可以转移数亿美元到离岸账户，几乎不可能被追踪。"','你看着他，看着屏幕上那些跳动的数字。这个选择不是关于对错的——是关于你到底是什么样的人。']:s.stats.reputation>75?['你被邀请在联合国区块链峰会上做主题演讲。聚光灯下的你，意气风发。','你讲述着区块链如何改变世界。掌声雷动。但你也注意到了——台下有几个穿深色西装的人一直在记笔记，他们的目光不像其他人那样带着崇拜，更像是在评估一个目标。']:['繁忙中的片刻安静——你坐在办公室里，和核心团队吃外卖。','你看着窗外，你都有一种奇怪的感觉：你在建造的东西正在变得比你更大。它有了自己的生命力。','你的手机震了一下——又是一条来自律师的消息。你叹了口气，继续吃饭。这就是日常。'],choice:s=>s.stats.compliance<25&&s.stats.asset>70?{prompt:'灰色诱惑摆在面前。你会——',options:[
+{label:'A',text:'拒绝。有些线一旦跨了，就再也回不来了',hint:'守住底线',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:8,reputation:5,resilience:5,network:-5},flag:'phase5_grey',flagVal:'refuse',scoreEffect:{aggressive:0,compliance:2,gambling:-1,family:0,idealism:1},relEffects:{chen:-10,prof:5}},
+{label:'B',text:'犹豫，但最终还是拒绝了。你不需要这些钱',hint:'动摇但守住',hintClass:'',btnClass:'',effects:{compliance:3,resilience:3,network:-3},flag:'phase5_grey',flagVal:'hesitate',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:0}},
+{label:'C',text:'做了。这是一个"聪明"的选择，不是吗？',hint:'灰色地带的深渊',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:15,compliance:-15,reputation:-10,resilience:-5,network:5},flag:'phase5_grey',flagVal:'accept',scoreEffect:{aggressive:2,compliance:-3,gambling:2,family:0,idealism:-1},relEffects:{chen:10,mom:-10},careerEffect:{path:'crypto',level:3}}
+]}:s.stats.reputation>75?{prompt:'封神时刻之后，你需要决定下一步——',options:[
+{label:'A',text:'继续高调，这个世界需要有人站出来',hint:'领袖，但也是靶子',hintClass:'hint-danger',btnClass:'choice-danger',effects:{reputation:10,compliance:-5,network:5,family:-3,resilience:3},flag:'phase5_peak',flagVal:'continue_public',scoreEffect:{aggressive:1,compliance:-1,gambling:0,family:0,idealism:1}},
+{label:'B',text:'收一收，给监管一些空间，也给自己一些余地',hint:'智慧，不是退缩',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:5,reputation:-3,family:2,resilience:2},flag:'phase5_peak',flagVal:'pull_back',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:0}},
+{label:'C',text:'享受这一刻就好，以后的事以后再说',hint:'活在当下',hintClass:'',btnClass:'',effects:{asset:3,reputation:3,compliance:-3},flag:'phase5_peak',flagVal:'enjoy',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:0,idealism:0}}
+]}:{prompt:'日常运营中，你需要决定下一步的重点——',options:[
+{label:'A',text:'和团队吃饭，听听他们的想法',hint:'凝聚力量',hintClass:'hint-safe',btnClass:'choice-safe',effects:{network:5,compliance:2,family:2,resilience:3},flag:'phase5_daily',flagVal:'team',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:1,idealism:0},relEffects:{ajie:3}},
+{label:'B',text:'独处思考，战略方向只有创始人能定',hint:'孤独的决策',hintClass:'',btnClass:'',effects:{reputation:2,resilience:3,network:-2,family:-2},flag:'phase5_daily',flagVal:'think',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:1}},
+{label:'C',text:'给家人打电话，你已经很久没和他们说话了',hint:'别忘了为什么出发',hintClass:'hint-safe',btnClass:'choice-safe',effects:{family:5,resilience:3,network:-2},flag:'phase5_daily',flagVal:'call_family',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:2,idealism:0},relEffects:{mom:5}}
+]}}
+]},
+{id:'phase6',phase:6,number:'FINAL PHASE',title:'代价',period:'2021 – 2024',scenes:[
+{id:'phase6_1',narrative:['2021年，多个国家同时对币安发出警告或禁令——英国、日本、德国、意大利……监管的绳索在收紧。','BNB 从不到一美元涨到了600美元。它是全球第三大加密货币，背后是一个庞大的生态系统。你创造了一个帝国，但这个帝国建在各国监管的夹缝中。','美国司法部开始了正式调查。SEC、CFTC、DOJ，三把刀同时悬在头顶。有人劝你主动和解，有人劝你战斗到底。'],choice:{prompt:'多国监管同时施压，美国司法部调查升级。你会——',options:[
+{label:'A',text:'主动合规，配合各国监管要求，逐步转型为合规平台',hint:'可能限制增长，但降低法律风险',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-10,reputation:5,compliance:20,network:-5,family:3,resilience:3},flag:'ch5_regulatory',flagVal:'comply',scoreEffect:{aggressive:0,compliance:3,gambling:0,family:1,idealism:0},careerEffect:{path:'finance',level:3},relEffects:{lisa:5,chen:-5}},
+{label:'B',text:'强硬对抗，用去中心化的方式对抗中心化监管',hint:'保持速度和自由，但法律风险在积累',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:10,reputation:5,compliance:-20,network:10,family:-5,resilience:5},flag:'ch5_regulatory',flagVal:'defy',scoreEffect:{aggressive:3,compliance:-3,gambling:0,family:0,idealism:1},relEffects:{chen:5,prof:-3}},
+{label:'C',text:'转移阵地，将总部搬到监管友好的国家，继续运营',hint:'不是逃避，是战略转移',hintClass:'',btnClass:'',effects:{asset:-5,compliance:-5,network:5,resilience:2},flag:'ch5_regulatory',flagVal:'relocate',scoreEffect:{aggressive:1,compliance:-1,gambling:0,family:0,idealism:0},relEffects:{xiaoyu:-3},careerEffect:{path:'business',level:2}}
+]}},
+{id:'phase6_2',narrative:['2023年11月，美国司法部正式起诉你。洗钱、违反制裁、无牌经营——指控有十几项之多。如果你被定罪，最高可能面临30年监禁。','你的律师告诉你，检方提出了一个认罪协议——承认一项违反美国银行保密法的指控，支付43亿美元罚款，换取轻判。你可以在认罪后保释，但你需要亲自飞入美国。','你想起从连云港出发的那天，想起那个在麦当劳后厨翻汉堡的少年，想起Bloomberg的办公室，想起卖掉的房子，想起三天写的白皮书。四十七年的人生，浓缩成一个选择。'],choice:{prompt:'认罪协议摆在面前。你的选择将决定一切——',options:[
+{label:'A',text:'认罪和解，支付罚款，接受法律制裁，换取向前看的机会',hint:'承认错误，但保留重新开始的可能',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-25,reputation:5,compliance:15,network:-5,family:3,resilience:3},flag:'epilogue_trial',flagVal:'plead',scoreEffect:{aggressive:0,compliance:3,gambling:0,family:1,idealism:0},keyMoment:{phase:6,title:'最终抉择',choice:'认罪和解',icon:'⚖️'},relEffects:{mom:5,xiaoyu:5}},
+{label:'B',text:'拒绝认罪，战斗到底，你相信自己的事业是正当的',hint:'为信念而战，但可能付出更惨痛的代价',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-10,reputation:10,compliance:-15,network:5,family:-3,resilience:5},flag:'epilogue_trial',flagVal:'fight',scoreEffect:{aggressive:3,compliance:-2,gambling:0,family:0,idealism:2},keyMoment:{phase:6,title:'拒绝认罪',choice:'战斗到底',icon:'⚔️'},relEffects:{ajie:5,prof:5}},
+{label:'C',text:'谈判最小罚，既不完全认罪也不硬抗，争取最有利的和解条件',hint:'博弈之道，但可能两头不讨好',hintClass:'',btnClass:'',effects:{asset:-18,reputation:3,compliance:8,resilience:2},flag:'epilogue_trial',flagVal:'negotiate',scoreEffect:{aggressive:1,compliance:1,gambling:0,family:0,idealism:0},keyMoment:{phase:6,title:'博弈和解',choice:'谈判最小罚',icon:'🤝'}}
+]}},
+{id:'phase6_3',narrative:['不管选了什么，2024年，你走出了某种"牢笼"——可能是物理的监狱，可能是法律的枷锁，也可能是内心的困境。','四个月的监禁，在加州的一个最低安全级别监狱里，你每天清晨五点醒来，和狱友一起打扫走廊。你有了大量时间思考——关于风险，关于代价，关于这一切到底值不值得。','出狱那天，阳光照在你脸上。你深吸一口气。这个世界和四个月前不一样了——或者说，和四十七年前不一样了。'],choice:{prompt:'走出牢笼，你的下一步——',options:[
+{label:'A',text:'重新出发，投身慈善和教育，用另一种方式影响世界',hint:'不是退场，是转换赛道',hintClass:'hint-safe',btnClass:'choice-safe',effects:{reputation:5,family:5,compliance:3,resilience:3,network:3},flag:'epilogue_final',flagVal:'charity',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:2,idealism:2},careerEffect:{path:'creative',level:1},relEffects:{mom:5,xiaoyu:5}},
+{label:'B',text:'低调隐退，回归家庭，过安静的生活',hint:'放下，也是一种勇气',hintClass:'',btnClass:'',effects:{family:8,resilience:5,compliance:2,network:-5,reputation:-3},flag:'epilogue_final',flagVal:'retire',scoreEffect:{aggressive:-1,compliance:1,gambling:0,family:3,idealism:0},relEffects:{mom:8,xiaoyu:8}},
+{label:'C',text:'卷土重来，这个世界还没完',hint:'永远不下牌桌',hintClass:'hint-danger',btnClass:'choice-danger',effects:{compliance:-3,resilience:5,reputation:3,network:5,family:-5},flag:'epilogue_final',flagVal:'comeback',scoreEffect:{aggressive:3,compliance:-1,gambling:1,family:0,idealism:1},relEffects:{ajie:5,chen:3}}
+]}}
+]}
+];/* ====== DIVERGENCE PATHS ====== */
+const CHINA_PATH={id:'china_path',phase:'china',number:'DIVERGENCE',title:'故土',period:'1989 – 2024',scenes:[
+{id:'china_1',narrative:['你留在了连云港。没有温哥华的风雪，但有改革开放的浪潮。按部就班读完中学，考上南京大学计算机系。宿舍里第一次拨号上网，56K的猫尖叫着。','1995年，瀛海威、搜狐、新浪，一个个名字从报纸上跳出来。你坐在南大的图书馆里，觉得自己站在什么东西的边缘。'],choice:{prompt:'大学毕业，中国互联网正在狂飙突进。你的选择——',options:[
+{label:'A',text:'埋头技术，做个安静的极客',hint:'深耕技术，厚积薄发',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:2,resilience:5},flag:'china_career',flagVal:'tech',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:0,idealism:2},careerEffect:{path:'tech',level:0}},
+{label:'B',text:'参加学生社团，锻炼社交能力',hint:'走出代码，走进人群',hintClass:'',btnClass:'',effects:{reputation:3,network:8,family:-2,resilience:-2},flag:'china_career',flagVal:'social',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:0}},
+{label:'C',text:'开始做校园小生意，卖磁盘和帮人装机',hint:'商业嗅觉，从校园开始',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:8,compliance:-2,network:3,family:-3},flag:'china_career',flagVal:'business',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:0},careerEffect:{path:'business',level:0}}
+]}},
+{id:'china_2',narrative:['毕业了。中国互联网在狂飙——新浪、搜狐、网易、百度。你去参加了各种招聘会，手里攥着简历。你发现，在中国，选择比能力更重要。'],choice:{prompt:'站在人生的十字路口——',options:[
+{label:'A',text:'加入大厂（阿里/腾讯），做程序员',hint:'大厂光环，但只是螺丝钉',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,compliance:5,network:5,family:2},flag:'china_web',flagVal:'bigtech',scoreEffect:{aggressive:-1,compliance:1,gambling:0,family:0,idealism:0},careerEffect:{path:'tech',level:1}},
+{label:'B',text:'加入初创公司，搏一把',hint:'风险与机遇并存',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-3,reputation:3,compliance:-2,network:5,family:-2,resilience:5},flag:'china_web',flagVal:'startup',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:1}},
+{label:'C',text:'考公务员，走体制内路线',hint:'铁饭碗，但可能一眼看到头',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,compliance:10,network:-5,family:5},flag:'china_web',flagVal:'civil',scoreEffect:{aggressive:-1,compliance:3,gambling:0,family:1,idealism:0},careerEffect:{path:'academic',level:0}}
+]}},
+{id:'china_3',narrative:['不管走了哪条路，你积累了经验。2008年金融危机，很多人恐慌，你看到了机会——移动互联网正在中国爆发。苹果发布了iPhone，3G网络铺开。'],choice:{prompt:'移动互联网的浪潮正在到来——',options:[
+{label:'A',text:'做移动支付创业，追风口',hint:'风口上的猪，但风可能停',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,reputation:5,compliance:-3,network:5,family:-3,resilience:3},flag:'china_mobile',flagVal:'payment',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:0},careerEffect:{path:'business',level:1}},
+{label:'B',text:'做技术外包公司，稳扎稳打',hint:'不追风口，但也不翻车',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,compliance:5,family:2,resilience:3},flag:'china_mobile',flagVal:'outsourcing',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:0}},
+{label:'C',text:'不做创业，继续打工积累',hint:'安全，但可能永远只是一个打工人',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,compliance:5,family:3},flag:'china_mobile',flagVal:'employee',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:0}}
+]}},
+{id:'china_4',narrative:['2013年，你听说了比特币。但你在国内，信息不如海外通畅，监管环境也更复杂。一个朋友给你看了他挖矿的截图。','你研究了几天，觉得这个事情有趣，但也充满不确定性。国内的监管态度一直很模糊。'],choice:{prompt:'面对比特币和区块链，你会——',options:[
+{label:'A',text:'做区域性数字资产交易所，服务华人社区',hint:'技术+本地化，但合规风险大',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:8,reputation:5,compliance:-10,network:5,family:-3,resilience:3},flag:'china_crypto',flagVal:'exchange',scoreEffect:{aggressive:2,compliance:-2,gambling:1,family:0,idealism:0},careerEffect:{path:'crypto',level:0}},
+{label:'B',text:'买一些比特币持有，但不自己做平台',hint:'参与但不深入',hintClass:'',btnClass:'',effects:{asset:5,network:3,family:3},flag:'china_crypto',flagVal:'hold',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:1,idealism:0}},
+{label:'C',text:'不碰，专注于自己的互联网事业',hint:'安全，但可能错过下一个浪潮',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:8,network:-3,family:5,resilience:2},flag:'china_crypto',flagVal:'avoid',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:0}}
+]}},
+{id:'china_3b',narrative:['大学室友老张是个西北人，说话嗓门大，睡觉打呼噜。你们一起逃过课、翻过墙、在厕所里煮过泡面。','毕业那天他喝醉了，抱着你说"你以后肯定最牛逼"。你心里想：我可别让他失望。不过那时候，你连自己的路在哪都不知道。'],choice:{prompt:'毕业后你们各奔东西——',options:[
+{label:'A',text:'保持联系，每年聚餐一次',hintClass:'hint-safe',btnClass:'choice-safe',effects:{network:3,family:2},scoreEffect:{family:1}},
+{label:'B',text:'各有各的路，不强求',hintClass:'',btnClass:'',effects:{resilience:2},scoreEffect:{aggressive:1}}
+]}},
+{id:'china_3c',narrative:['第一份工作在深圳。城中村握手楼的单间，月租六百，窗户对着另一栋楼的墙。你每天挤早高峰的地铁，被人群推着进出，觉得自己像一条沙丁鱼。','但深圳有一个好处——这里不问你的出身，只问你行不行。你很快发现，能行的人比想象的少。'],choice:{prompt:'在深圳的第一年——',options:[
+{label:'A',text:'拼命学，疯狂加班，把自己当成海绵',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,resilience:-3,compliance:-2,network:3},scoreEffect:{aggressive:2}},
+{label:'B',text:'保持节奏，慢慢积累，日子还长',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:2,resilience:2,family:2},scoreEffect:{compliance:1}}
+]}},
+{id:'china_3d',narrative:['你已经毕业十年了。同学群里开始有人晒孩子，有人晒体检报告，有人晒新车。你混得不差——比大多数同学都好。但当你看到大学室友发的"老家新盖的房子"，你知道你们已经活在不同的世界了。','不是好坏的问题。是两条路交叉过，然后就分开了。'],choice:{prompt:'你在群里——',options:[
+{label:'A',text:'发了一条消息："兄弟们，想聚的报个名"',hintClass:'hint-safe',btnClass:'choice-safe',effects:{network:3,family:2},scoreEffect:{family:1}},
+{label:'B',text:'潜水。你们已经不是同一种人生了，强求不如怀念',hintClass:'',btnClass:'',effects:{resilience:2,compliance:1},scoreEffect:{idealism:1}}
+]}},
+{id:'china_5',narrative:s=>s.choiceMap.china_crypto==='exchange'?['2017年九四禁令，你的交易所面临生死抉择。七部委的公告像一把刀悬在头上。']:s.choiceMap.china_crypto==='hold'?['比特币涨了100倍。你在2013年买入的那些币，现在值一大笔钱。你突然财务自由了。']:['2020年，你遇到了一个新风口——短视频和直播。抖音、快手、B站，每一个平台都在重塑人们获取信息的方式。'],choice:s=>s.choiceMap.china_crypto==='exchange'?{prompt:'九四禁令之下，你的交易所——',options:[
+{label:'A',text:'接受大集团收购，功成身退',hint:'安全落地',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:20,reputation:5,compliance:5,network:-5,family:5,resilience:3},flag:'china_end',flagVal:'sell'},
+{label:'B',text:'拒绝收购，出海继续运营',hint:'继续战斗',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,reputation:8,compliance:-3,network:5,family:-5,resilience:5},flag:'china_end',flagVal:'overseas',returnToMain:true,returnTarget:'phase5_2'},
+{label:'C',text:'转型做合规的区块链技术服务',hint:'曲线救国',hintClass:'',btnClass:'',effects:{asset:5,reputation:3,compliance:8,family:2,resilience:3},flag:'china_end',flagVal:'pivot'}
+]}:s.choiceMap.china_crypto==='hold'?{prompt:'财务自由了，你拿这些钱做什么？',options:[
+{label:'A',text:'回到连云港，陪伴家人，过想要的生活',hint:'回归本心',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-5,network:-5,family:10,resilience:5},flag:'china_end',flagVal:'family'},
+{label:'B',text:'投资教育和技术，帮助更多像你一样的年轻人',hint:'授人以渔',hintClass:'',btnClass:'',effects:{asset:-8,reputation:10,compliance:3,network:5,family:3,resilience:3},flag:'china_end',flagVal:'education'},
+{label:'C',text:'继续在币圈寻找更大的机会',hint:'还不够',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,compliance:-5,network:8,family:-5,resilience:5},flag:'china_end',flagVal:'crypto_more'}
+]}:{prompt:'短视频和直播的风口——',options:[
+{label:'A',text:'投身短视频浪潮，做一个MCN机构',hint:'追风口',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,reputation:5,compliance:-2,network:8,family:-3,resilience:3},flag:'china_end',flagVal:'video',careerEffect:{path:'creative',level:1}},
+{label:'B',text:'继续做自己的互联网事业，不追风口',hint:'稳扎稳打',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,compliance:3,family:3,resilience:2},flag:'china_end',flagVal:'steady'},
+{label:'C',text:'回归平淡生活，够了就好',hint:'知足常乐',hintClass:'',btnClass:'',effects:{compliance:5,network:-5,family:8,resilience:5},flag:'china_end',flagVal:'simple'}
+]}}
+]};
+const BLOOMBERG_PATH={id:'bloomberg_path',phase:'bloomberg',number:'DIVERGENCE',title:'金笼',period:'2005 – 2024',scenes:[
+{id:'bloomberg_1',narrative:['你选择了留下。Bloomberg给了你稳定、体面和安全感。年薪从十万涨到五十万。你有了曼哈顿的公寓、401K，还有一张永远刷不完的公司黑卡。','但每个深夜，当你独坐在曼哈顿的公寓里，你会想起那本《富爸爸穷爸爸》。你选择了安全，安全给了你一切——除了一种可能性。'],choice:{prompt:'在金笼中，你如何度过每一天？',options:[
+{label:'A',text:'全力投入工作，争取更高的职位',hint:'向上爬，但天花板很快',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:8,reputation:3,compliance:5,family:-3},flag:'bl_work',flagVal:'climb',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:0,idealism:0},careerEffect:{path:'finance',level:2},relEffects:{lisa:5}},
+{label:'B',text:'保持工作但开始关注外面的世界',hint:'窗户开了缝',hintClass:'',btnClass:'',effects:{asset:3,network:5,resilience:2},flag:'bl_work',flagVal:'observe',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:2}},
+{label:'C',text:'开始业余投资，小试牛刀',hint:'用钱生钱',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:3,compliance:-2,network:3,family:-2},flag:'bl_work',flagVal:'invest',scoreEffect:{aggressive:0,compliance:0,gambling:1,family:0,idealism:0}}
+]}},
+{id:'bloomberg_2',narrative:['2008年9月，雷曼兄弟倒闭。你站在Bloomberg的大楼里，看着金融世界的地基在震动。','华尔街的恐慌像瘟疫一样蔓延。但Bloomberg挺住了——在混乱中，信息比黄金更值钱。'],choice:{prompt:'金融海啸让你重新审视这个世界——',options:[
+{label:'A',text:'这是系统的问题，我只需要做好本职',hint:'守住自己的位子',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,compliance:3,resilience:3},flag:'bl_2008',flagVal:'steady',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:0}},
+{label:'B',text:'现有的金融体系太脆弱了，一定有更好的方式',hint:'怀疑是改变的起点',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:2,network:3,compliance:-2},flag:'bl_2008',flagVal:'question',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:3}},
+{label:'C',text:'趁机低价买入股票和房产',hint:'别人恐惧我贪婪',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:10,compliance:-2,family:-2},flag:'bl_2008',flagVal:'buy',scoreEffect:{aggressive:0,compliance:0,gambling:2,family:0,idealism:0}}
+]}},
+{id:'bloomberg_2b',narrative:['你搬进了曼哈顿上东区的一间公寓。楼下住着一个退休的百老汇演员，每天下午三点准时在楼下拉小提琴。起初你嫌吵，后来习惯了——星期六听不到琴声，你居然觉得少了点什么。','有一天你碰巧和他一起出电梯，他说："年轻人，你在华尔街工作吧？我从你的脚步声能听出来——总是很急。"你笑了。你从来没注意过自己的脚步声。'],choice:{prompt:'他说——',options:[
+{label:'A',text:'"能请你喝杯咖啡吗？我想听听你的人生"',hintClass:'',btnClass:'',effects:{network:3,resilience:2},scoreEffect:{idealism:1}},
+{label:'B',text:'"下次。我今天有个会要赶。"',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:1,asset:1},scoreEffect:{aggressive:1}}
+]}},
+{id:'bloomberg_2c',narrative:['2008年底，华尔街大裁员。你的一些同事昨天还在办公室讨论午餐去哪吃，今天连门禁卡都被收了。你没有被裁——但坐在空了一大半的工位上，你觉得比被裁还难受。','每天走进那座玻璃大楼的时候，你觉得它不再是宫殿，而是一个幸存者俱乐部。留下来的都是最能忍的——或者最不敢走的。'],choice:{prompt:'你开始问自己——',options:[
+{label:'A',text:'"我能在这里待到退休吗？"这个问题的答案让你不安',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:-2,network:2},scoreEffect:{idealism:1}},
+{label:'B',text:'"如果明天也被裁了，我还能做什么？"——开始默默准备B计划',hintClass:'',btnClass:'',effects:{resilience:3,asset:2},scoreEffect:{aggressive:1}}
+]}},
+{id:'bloomberg_3b',narrative:['四十五岁生日过后，你开始失眠。不是偶尔——是经常。躺在黑暗里想着这二十多年的轨迹：稳定的工作、漂亮的简历、可观的401K。但你说不出"我活过了"这四个字，你觉得自己更像是"经过了"。','你想起多年前读到的那句话——打工永远不可能让你真正自由，只有资产才能。你觉得那句话不只是关于钱。'],choice:{prompt:'凌晨四点，你——',options:[
+{label:'A',text:'打开电脑，开始研究一个你一直感兴趣的方向',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:2,network:2,compliance:-2},scoreEffect:{idealism:2}},
+{label:'B',text:'翻了个身。人到中年，有些梦比某些决定还难下',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:2},scoreEffect:{compliance:1}}
+]}},
+{id:'bloomberg_3',narrative:['你40岁了。Bloomberg的高级副总裁，年薪五十万，曼哈顿上东区。一切看起来很完美。但你知道自己不是那种"满足"的人。','你开始关注一个叫"比特币"的东西。一开始只是好奇，后来变成了严肃的研究。但你也有顾虑——你有房贷、有孩子的学费、有401K要考虑。'],choice:{prompt:'中年困局：你看到了新世界，但旧世界的绳索很紧——',options:[
+{label:'A',text:'周末研究一下，小额投资试水',hint:'小心翼翼地试探',hintClass:'',btnClass:'',effects:{asset:3,network:3},flag:'bl_crypto',flagVal:'dabble',scoreEffect:{aggressive:0,compliance:0,gambling:1,family:0,idealism:0}},
+{label:'B',text:'太忙了没空管这些投机玩意儿',hint:'专注已有的事业',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,compliance:3,network:-3,family:2},flag:'bl_crypto',flagVal:'ignore',scoreEffect:{aggressive:-1,compliance:2,gambling:0,family:0,idealism:0}},
+{label:'C',text:'认真研究后，申请转去Bloomberg的新金融科技部门',hint:'在体制内寻找突破口',hintClass:'',btnClass:'',effects:{reputation:3,compliance:2,network:5,family:-2,resilience:2},flag:'bl_crypto',flagVal:'fintech',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:1}}
+]}},
+{id:'bloomberg_4',narrative:['2017年，你的前同事赵长鹏做了个交易所叫币安。你从新闻上看到它半年内成为全球最大。你手里有一些比特币，赚了不少钱。但你也54岁了。'],choice:{prompt:'最后一个机会摆在你面前——',options:[
+{label:'A',text:'趁还有精力，辞职加入区块链行业',hint:'跳出金笼，但为时已晚？',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-10,compliance:-2,network:8,family:-5,resilience:5},flag:'bl_chance',flagVal:'join',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:2},returnToMain:true,returnTarget:'phase4_3',careerEffect:{path:'crypto',level:0}},
+{label:'B',text:'不辞职，但做天使投资投几个项目',hint:'用钱参与，不用命参与',hintClass:'',btnClass:'',effects:{asset:5,network:5},flag:'bl_chance',flagVal:'angel',scoreEffect:{aggressive:0,compliance:0,gambling:1,family:0,idealism:0}},
+{label:'C',text:'继续观望，这不是我的战场',hint:'知足常乐',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,compliance:5,family:3,resilience:2,network:-3},flag:'bl_chance',flagVal:'stay',scoreEffect:{aggressive:-1,compliance:2,gambling:0,family:1,idealism:0}}
+]}},
+{id:'bloomberg_5',condition:cm=>cm.bl_chance!=='join',narrative:['2024年，你即将退休。Bloomberg给了你体面的一切。你从新闻上看到赵长鹏认罪、入狱、出狱。你想起四十年前坐在同一间办公室里的那个年轻人。','你站在曼哈顿的公寓里，看着窗外永不停歇的城市。你选择了一条路，它给了你安稳、体面和家庭的温暖。'],choice:{prompt:'看着新闻里赵长鹏的庭审画面，你心里涌上的是什么？',options:[
+{label:'A',text:'"庆幸。我做了正确的选择。"',hint:'平静，但也是一种遗憾',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,compliance:5,family:3,resilience:2},flag:'bl_feel',flagVal:'relief',scoreEffect:{aggressive:-1,compliance:2,gambling:0,family:1,idealism:0}},
+{label:'B',text:'"遗憾。那条路我也许也能走。"',hint:'遗憾，但来不及了',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:-3,family:-2,network:-3},flag:'bl_feel',flagVal:'regret',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:0}},
+{label:'C',text:'"不好说。每条路都有自己的代价。"',hint:'看透了，但也许只是自我安慰',hintClass:'',btnClass:'',effects:{compliance:2,resilience:2},flag:'bl_feel',flagVal:'neutral',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:0}}
+]}}
+]};
+const MTGOX_PATH={id:'mtgox_path',phase:'mtgox',number:'DIVERGENCE',title:'沉船',period:'2014 – 2024',scenes:[
+{id:'mtgox_1',narrative:['你飞到东京，Mark Karpelès 把办公室钥匙交给你。涩谷区的一栋老旧写字楼，服务器嗡嗡响，代码库一团糟。但你看到了全球70%交易量背后的机会。','第一天你就发现了问题——不是"可能有问题"，是"到处都是问题"。'],choice:{prompt:'面对这艘正在沉没的船，你的第一步——',options:[
+{label:'A',text:'全面审计，先把问题搞清楚',hint:'诚实面对现实',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:5,resilience:3},flag:'mg_action',flagVal:'audit'},
+{label:'B',text:'先稳住用户和市场信心，再慢慢修',hint:'信心比真相更重要？',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,reputation:5,compliance:-3,network:3,resilience:-2},flag:'mg_action',flagVal:'stabilize'},
+{label:'C',text:'招募新团队重写核心系统',hint:'推倒重来',hintClass:'',btnClass:'',effects:{network:5,compliance:-2,asset:-5,resilience:3},flag:'mg_action',flagVal:'rebuild'}
+]}},
+{id:'mtgox_2',narrative:['2014年2月28日——你上任不到一个月——85万个比特币不翼而飞。你站在涩谷空荡荡的办公室里，感觉脚下的地板正在塌陷。','Mark Karpelès 已经联系不上了。你的手机在响——媒体、用户、律师、日本金融厅——每个人都在找你要答案。'],choice:{prompt:'85万个比特币消失了。作为CEO，你必须做出选择——',options:[
+{label:'A',text:'立即向公众和监管披露全部真相',hint:'诚实，但你会成为众矢之的',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:3,reputation:-10,asset:-15,network:-15,resilience:3,family:-3},flag:'mg_response',flagVal:'disclose'},
+{label:'B',text:'先私下尝试追回丢失的币',hint:'争取时间，但可能被定性为隐瞒',hintClass:'hint-danger',btnClass:'choice-danger',effects:{compliance:-10,reputation:-15,network:-10,resilience:-3,family:-2,asset:-5},flag:'mg_response',flagVal:'hide'},
+{label:'C',text:'辞职并报警',hint:'自保，但CEO的签名已经在文件上了',hintClass:'',btnClass:'',effects:{reputation:-10,asset:-10,compliance:-5,network:-5,resilience:3},flag:'mg_response',flagVal:'resign'}
+]}},
+{id:'mtgox_2b',narrative:['东京的生活和你想的完全不一样。涩谷的霓虹灯比纽约还亮，便利店里卖的东西你一半不认识，自动售货机比人还多。你租了一间六叠的小公寓，学会了在榻榻米上睡觉。','你的日语烂得可以，但日本人礼貌到让你觉得自己很失礼。有一次你在电器店里，店员跪下来给你介绍产品——你慌乱得差点也跪下来。'],choice:{prompt:'在东京的第一个月——',options:[
+{label:'A',text:'报名了日语班，决定好好融入',hintClass:'hint-safe',btnClass:'choice-safe',effects:{network:3,compliance:2,resilience:2},scoreEffect:{compliance:1}},
+{label:'B',text:'英语就够了。时间花在工作上更值',hintClass:'',btnClass:'',effects:{asset:2,network:-1},scoreEffect:{aggressive:1}}
+]}},
+{id:'mtgox_3b',narrative:['出事后，你在涉谷车站遇到了一个人。一个穿着旧西装的日本老人，应该是退休的上班族。你坐在车站的长椅上发呆，他在旁边坐了下来。','你们坐了很久，没有说话。然后他从口袋里掏出一颗糖递给你——那种在便利店收银台边上卖的薄荷糖。你接过来，剥开，含在嘴里。他站起来，微微鞠了一躬，走了。'],choice:{prompt:'那颗糖——',options:[
+{label:'A',text:'让你想起母亲小时候哄你的时候塞给你的糖',effects:{family:3,resilience:2},scoreEffect:{family:2}},
+{label:'B',text:'甜得有点过分，但你把它吃完了',effects:{resilience:3},scoreEffect:{idealism:1}}
+]}},
+{id:'mtgox_3',narrative:['不管你做了什么选择，你已经深陷其中。日本金融厅介入调查、FBI跨境传唤、全球用户的集体诉讼。','你的律师费已经超过了一百万美元。Mark Karpelès 把责任推给了你。那些你在任期间签署的文件，全部变成了对你不利的证据。'],choice:{prompt:'在法律战的泥潭中——',options:[
+{label:'A',text:'据理力争，证明自己只是接手人',hint:'真相在你这边，但证据可能不在',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-10,reputation:3,compliance:-5,network:-5,family:-3,resilience:5},flag:'mg_legal',flagVal:'argue'},
+{label:'B',text:'配合调查，主动提供所有资料',hint:'配合换宽大？不一定',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:5,reputation:-5,asset:-5,network:-3},flag:'mg_legal',flagVal:'cooperate'},
+{label:'C',text:'寻求和解，花钱消灾',hint:'花钱买平安',hintClass:'',btnClass:'',effects:{asset:-20,compliance:3,reputation:-3,family:-3,resilience:-2},flag:'mg_legal',flagVal:'settle'}
+]}},
+{id:'mtgox_4',narrative:['法律战还在继续，但你需要活下去。一些人愿意帮你——他们相信你不是罪魁祸首。','你的积蓄已经快见底了。那些曾经围着你转的人，现在见到你绕路走。但也有几个真正的朋友。'],choice:{prompt:'你需要重新开始——',options:[
+{label:'A',text:'利用 Mt.Gox 的人脉做新的加密项目',hint:'从废墟中站起来',hintClass:'hint-danger',btnClass:'choice-danger',effects:{network:8,compliance:-5,reputation:3,asset:3,family:-3,resilience:5},flag:'mg_rebuild',flagVal:'crypto',careerEffect:{path:'crypto',level:0}},
+{label:'B',text:'彻底离开加密行业，找一份普通的技术工作',hint:'退出，开始新生活',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:5,family:5,asset:3,network:-10,resilience:3},flag:'mg_rebuild',flagVal:'leave'},
+{label:'C',text:'写一本书，把真相讲出来',hint:'用文字为自己辩护',hintClass:'',btnClass:'',effects:{reputation:8,resilience:5,network:3,asset:-3},flag:'mg_rebuild',flagVal:'book',careerEffect:{path:'creative',level:0}}
+]}},
+{id:'mtgox_5',narrative:['四年的法律拉锯终于接近尾声。你已经被这个事件消耗了最好的年华。','有些夜晚你仍然会从噩梦中醒来。但白天来了，阳光照进来，你还活着。这就够了。'],choice:{prompt:'最终审判来临——',options:[
+{label:'A',text:'接受和解协议，认罚但否认主要罪行',hint:'不完全认输，但也不再纠缠',hintClass:'',btnClass:'',effects:{asset:-10,compliance:3,reputation:-3,resilience:3,family:2},flag:'mg_final',flagVal:'settle'},
+{label:'B',text:'等到了部分比特币被追回的消息，受害者得到部分赔偿',hint:'正义迟来，但终究来了',hintClass:'hint-safe',btnClass:'choice-safe',effects:{reputation:5,resilience:5,compliance:3,network:3,family:3,asset:5},flag:'mg_final',flagVal:'recovered'},
+{label:'C',text:'案子不了了之，回到平静的生活',hint:'没有结局的结局',hintClass:'',btnClass:'',effects:{resilience:3,family:5,network:-5,reputation:-3},flag:'mg_final',flagVal:'fade'}
+]}}
+]};
+const SHANGHAI_PATH={id:'shanghai_path',phase:'shanghai',number:'DIVERGENCE',title:'弄堂',period:'1989 – 2024',scenes:[
+{id:'shanghai_1',narrative:['十二岁独自来到上海，寄住在姑妈家。弄堂里的烟火气，外滩的灯火，陆家嘴的工地——这座城市在狂飙突进。','上海比连云港大得多，也冷漠得多。你很快学会了生存的第一课：在这里，没人会帮你，除了你自己。'],choice:{prompt:'在这个城市里生存，你的方式——',options:[
+{label:'A',text:'好好学习，考一个好高中',hint:'知识改变命运',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:5,resilience:3,family:-3},flag:'sh_survival',flagVal:'study',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:1}},
+{label:'B',text:'半工半读，在电子市场帮人修电脑',hint:'手艺活，比课本实际',hintClass:'',btnClass:'',effects:{asset:3,network:5,compliance:-2,family:-2,resilience:3},flag:'sh_survival',flagVal:'work',scoreEffect:{aggressive:1,compliance:-1,gambling:0,family:0,idealism:0},careerEffect:{path:'tech',level:0}},
+{label:'C',text:'交朋友，在街头混出一片天',hint:'江湖气，但路可能越走越偏',hintClass:'hint-danger',btnClass:'choice-danger',effects:{network:8,reputation:2,compliance:-3,family:-3,resilience:2},flag:'sh_survival',flagVal:'street',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:0}}
+]}},
+{id:'shanghai_2',narrative:['你考上了上海交大（或者没考上但自学成才）。2000年前后，上海的互联网创业如火如荼——盛大、九城、携程。'],choice:{prompt:'上海的互联网浪潮中，你的选择——',options:[
+{label:'A',text:'加入盛大做游戏',hint:'游戏行业最火的时候',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,reputation:5,network:3,family:-2},flag:'sh_web',flagVal:'game',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:0},careerEffect:{path:'creative',level:0}},
+{label:'B',text:'自己做一个本地生活网站',hint:'更难，但更有意义',hintClass:'',btnClass:'',effects:{asset:-3,network:5,reputation:3,resilience:5},flag:'sh_web',flagVal:'local',scoreEffect:{aggressive:1,compliance:0,gambling:0,family:0,idealism:2},careerEffect:{path:'business',level:0}},
+{label:'C',text:'去外企做IT，工资高但没激情',hint:'稳定，但可能一眼到头',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:8,compliance:5,family:3,resilience:-2},flag:'sh_web',flagVal:'corp',scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:-1},careerEffect:{path:'finance',level:0}}
+]}},
+{id:'shanghai_2b',narrative:['弄堂里的阿婆姓周，七十多岁，每天坐在门口择菜。你路过的时候她经常会叫你一声"小囡"，塞给你一把毛豆或者两个橘子。你自己都不知道什么时候开始叫她"周阿婆"的。','在上海这么多年，周阿婆是第一个让你觉得弄堂是家的地方。她的女儿在外地工作，一年回来一次。"你和我女儿一样大，"她看着你说的。'],choice:{prompt:'周末你会——',options:[
+{label:'A',text:'帮周阿婆去菜场买菜，她腿脚不太好了',hintClass:'',btnClass:'',effects:{family:3,network:2,resilience:1},scoreEffect:{family:2}},
+{label:'B',text:'偶尔路过打个招呼，但你有自己的事情要忙',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:1,asset:1},scoreEffect:{aggressive:1}}
+]}},
+{id:'shanghai_2c',narrative:['上海的房价像失心疯一样涨。你看着那些跟你同龄的上海本地人，家里有房的人脸上带着一种你无法拥有的从容。而你——不管赚多少，都觉得自己在追一个永远追不上的东西。','有一天你站在中介门口看橱窗上的价格标签，算了算——即便你把所有积蓄都拿出来，也勉强够个首付。那一刻你有一种奇怪的冲动：走吧，去一个不用看房价吃饭的地方。'],choice:{prompt:'中介出来问你要不要看房——',options:[
+{label:'A',text:'算了，租房也挺好。自由比房产重要',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:3,asset:-2,network:1},scoreEffect:{idealism:2}},
+{label:'B',text:'咬牙买了。这是上海，买了就涨',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,compliance:2,resilience:-2},scoreEffect:{aggressive:1}}
+]}},
+{id:'shanghai_3b',narrative:['你在城隍庙附近遇到了一个老克勒——那种旧上海过来的考究老人，头发梳得一丝不苟，西装的袖扣是银的。他在茶馆里吃饭，一个人，点了四道菜。','看到你一个人吃饭，他示意你坐过来。"年轻人，我看你面相，不是池中之物。"你笑了——这种话你听过很多次了。但他接下来的话让你认真起来了。'],choice:{prompt:'老克勒说——',options:[
+{label:'A',text:'"上海这座城市，强在包容，也败在包容。在这里做成的，都不是上海人。你懂我意思吗？"',hintClass:'',btnClass:'',effects:{resilience:2,network:2},scoreEffect:{idealism:1}},
+{label:'B',text:'你没有太认真听。每个人都有自己的看法，你只听你需要的',hintClass:'',btnClass:'',effects:{compliance:1,resilience:1},scoreEffect:{aggressive:1}}
+]}},
+{id:'shanghai_3',narrative:['如果你还在上海，2008年后移动互联网爆发。微信、微博、大众点评——每一个都是改变命运的机会。'],choice:{prompt:'移动互联网的浪潮来了——',options:[
+{label:'A',text:'做微信生态的创业者',hint:'站在巨人的肩膀上',hintClass:'hint-danger',btnClass:'choice-danger',effects:{network:5,reputation:5,compliance:-2,family:-3,resilience:3},flag:'sh_mobile',flagVal:'wechat',scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:0},careerEffect:{path:'business',level:1}},
+{label:'B',text:'做O2O本地服务',hint:'上海是最好的试验场',hintClass:'',btnClass:'',effects:{asset:3,resilience:3,network:3},flag:'sh_mobile',flagVal:'o2o',scoreEffect:{aggressive:1,compliance:0,gambling:1,family:0,idealism:0}},
+{label:'C',text:'继续打工做技术总监',hint:'稳定收入，但错过窗口',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,compliance:5,family:3},flag:'sh_mobile',flagVal:'cto',scoreEffect:{aggressive:0,compliance:1,gambling:0,family:1,idealism:0},careerEffect:{path:'tech',level:2}}
+]}},
+{id:'shanghai_4',narrative:['2013年，上海有了中国最早的比特币线下聚会。你在一家咖啡馆里第一次见到了真实的矿机。','你端着咖啡，听着周围的人讨论区块链、去中心化、挖矿。有一件事很清楚——这个行业的早期参与者在赚大钱。'],choice:{prompt:'面对加密货币——',options:[
+{label:'A',text:'做矿场，利用长三角的电价优势',hint:'矿机不停，钱不停',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,compliance:-5,network:3,family:-3,resilience:3},flag:'sh_crypto',flagVal:'mine',scoreEffect:{aggressive:2,compliance:-1,gambling:1,family:0,idealism:0},careerEffect:{path:'crypto',level:0}},
+{label:'B',text:'做数字货币钱包和支付',hint:'更技术化的路线',hintClass:'',btnClass:'',effects:{network:5,resilience:2,asset:-3},flag:'sh_crypto',flagVal:'wallet',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:0,idealism:2}},
+{label:'C',text:'只投资不参与运营',hint:'参与但不深入',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,family:3},flag:'sh_crypto',flagVal:'invest',scoreEffect:{aggressive:0,compliance:0,gambling:0,family:1,idealism:0}}
+]}},
+{id:'shanghai_5',narrative:s=>s.choiceMap.sh_crypto==='mine'?['九四禁令来了，你的矿场被关停。那些嗡嗡作响的矿机一夜之间变成了废铁。']:s.choiceMap.sh_crypto==='wallet'?['九四禁令来了，你的钱包和支付业务面临合规挑战。']:['九四禁令对没有深度参与币圈的你影响不大。'],choice:s=>s.choiceMap.sh_crypto==='mine'?{prompt:'矿场被关停，你——',options:[
+{label:'A',text:'把矿场搬到海外，继续挖',hint:'转移阵地',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,compliance:-5,network:5,family:-5,resilience:5},flag:'sh_end',flagVal:'overseas_mine',returnToMain:true,returnTarget:'phase5_2'},
+{label:'B',text:'转型做矿池服务',hint:'不挖了，卖铲子',hintClass:'',btnClass:'',effects:{asset:3,compliance:3,network:3,resilience:3},flag:'sh_end',flagVal:'pool'},
+{label:'C',text:'认赔出局，回归正常生活',hint:'止损',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:-3,compliance:5,family:8,resilience:5,network:-5},flag:'sh_end',flagVal:'quit'}
+]}:s.choiceMap.sh_crypto==='wallet'?{prompt:'钱包业务面临合规挑战——',options:[
+{label:'A',text:'出海继续运营',hint:'视野要大',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:-5,compliance:-3,network:8,family:-3,resilience:5},flag:'sh_end',flagVal:'overseas_wallet',returnToMain:true,returnTarget:'phase5_2'},
+{label:'B',text:'转型做合规的区块链技术服务',hint:'曲线救国',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:8,asset:3,family:2,resilience:3},flag:'sh_end',flagVal:'pivot'},
+{label:'C',text:'关闭业务，回归移动互联网',hint:'回到熟悉的领域',hintClass:'',btnClass:'',effects:{asset:0,compliance:3,network:-3,family:3,resilience:2},flag:'sh_end',flagVal:'back_mobile'}
+]}:{prompt:'2017年之后——',options:[
+{label:'A',text:'追短视频风口',hint:'新的浪潮',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:5,reputation:5,network:8,family:-3,resilience:3},flag:'sh_end',flagVal:'video',careerEffect:{path:'creative',level:1}},
+{label:'B',text:'继续做互联网老本行',hint:'稳扎稳打',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,compliance:3,family:3,resilience:2},flag:'sh_end',flagVal:'steady'},
+{label:'C',text:'够了，回归平淡',hint:'知足常乐',hintClass:'',btnClass:'',effects:{compliance:5,network:-5,family:8,resilience:5},flag:'sh_end',flagVal:'simple'}
+]}}
+]};/* ====== LIFE EVENTS ====== */
+const LIFE_EVENTS=[
+{id:'event_mother',phaseMin:3,phaseMax:5,trigger:s=>!s.eventsTriggered.event_mother&&(s.stats.family<30||Math.random()<0.3)&&s.currentPath==='main',narrative:['一个深夜，你接到了电话——母亲身体一直不好，最近又住院了。她在电话里说没事，但你听出了她声音里的疲惫。','你想起了小时候她送你上学的样子，想起了那些你忙得忘了回电话的周末。有些事情，错过了就是错过了。'],choice:{prompt:'面对家人的需要——',options:[
+{label:'A',text:'立刻放下手头的事回去看望',hint:'家人永远第一位',hintClass:'hint-safe',btnClass:'choice-safe',effects:{family:8,resilience:-5,asset:-5,network:-3},scoreEffect:{aggressive:0,compliance:0,gambling:0,family:3,idealism:0},relEffects:{mom:8}},
+{label:'B',text:'安排好护理，等忙完这阵再回去',hint:'理性，但心里会不安',hintClass:'',btnClass:'',effects:{family:-2,resilience:2},scoreEffect:{aggressive:1,compliance:1,gambling:0,family:0,idealism:0},relEffects:{mom:-5}},
+{label:'C',text:'每天视频通话，虽然远但心在一起',hint:'远距离的陪伴',hintClass:'',btnClass:'',effects:{family:3,resilience:2},scoreEffect:{aggressive:0,compliance:0,gambling:0,family:1,idealism:0},relEffects:{mom:3}}
+]}},
+{id:'event_covid',phaseMin:5,phaseMax:6,trigger:s=>!s.eventsTriggered.event_covid&&s.currentPath==='main',narrative:['2020年初，新冠疫情席卷全球。你看着新闻里空荡荡的街道，想起了自己"游牧式"的生活。','疫情改变了一切——团队远程办公、用户激增、监管加速。加密货币在疫情中成了"避险资产"，币安的交易量创了新高。'],choice:{prompt:'疫情改变了世界，也改变了你——',options:[
+{label:'A',text:'加速扩张，危机就是机会',hint:'商业逻辑',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:10,compliance:-5,reputation:3,network:5,family:-5,resilience:3},scoreEffect:{aggressive:2,compliance:-1,gambling:0,family:0,idealism:0}},
+{label:'B',text:'保护好团队和用户，做负责任的企业',hint:'责任优先',hintClass:'hint-safe',btnClass:'choice-safe',effects:{reputation:8,compliance:5,family:3,resilience:3,asset:-5},scoreEffect:{aggressive:0,compliance:2,gambling:0,family:1,idealism:1}},
+{label:'C',text:'反思人生的意义，财富不是一切',hint:'疫情让人重新思考',hintClass:'',btnClass:'',effects:{family:5,resilience:5,idealism:0},scoreEffect:{aggressive:0,compliance:0,gambling:0,family:1,idealism:2},relEffects:{mom:5,xiaoyu:5}}
+]}},
+{id:'event_betrayal',phaseMin:4,phaseMax:5,trigger:s=>!s.eventsTriggered.event_betrayal&&s.stats.network<25&&s.stats.asset>60&&s.currentPath==='main',narrative:['你信任的一个人——一个核心团队成员——背叛了你。他带着商业机密和用户数据去了竞争对手那里。'],choice:{prompt:'被背叛之后——',options:[
+{label:'A',text:'法律追责，让他付出代价',hint:'正义，但费时费力',hintClass:'hint-danger',btnClass:'choice-danger',effects:{compliance:5,asset:-5,network:-5,resilience:5},scoreEffect:{aggressive:2,compliance:1,gambling:0,family:0,idealism:0},relEffects:{ajie:-5}},
+{label:'B',text:'加强内部管理，亡羊补牢',hint:'防止再次发生',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:8,network:-3,resilience:3},scoreEffect:{aggressive:0,compliance:2,gambling:0,family:0,idealism:0}},
+{label:'C',text:'算了，把精力放在前方',hint:'大度，但可能被当成软弱',hintClass:'',btnClass:'',effects:{network:3,resilience:5,family:-3},scoreEffect:{aggressive:0,compliance:0,gambling:0,family:0,idealism:1}}
+]}},
+{id:'event_windfall',phaseMin:3,phaseMax:5,trigger:s=>!s.eventsTriggered.event_windfall&&s.stats.network>70&&Math.random()<0.4&&s.currentPath==='main',narrative:['一个老朋友找到了你，带来了一个意想不到的投资机会——一个正在融资的区块链项目。'],choice:{prompt:'意外之财的机会——',options:[
+{label:'A',text:'投！信朋友，也信自己的判断',hint:'高风险高回报',hintClass:'hint-danger',btnClass:'choice-danger',effects:{asset:15,network:5,compliance:-5,family:-2,resilience:-2},scoreEffect:{aggressive:1,compliance:-1,gambling:1,family:0,idealism:0}},
+{label:'B',text:'小投一点试试，不全押',hint:'谨慎参与',hintClass:'',btnClass:'',effects:{asset:5,network:3},scoreEffect:{aggressive:0,compliance:0,gambling:0,family:0,idealism:0}},
+{label:'C',text:'婉拒，你不需要赌运气',hint:'稳健优先',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:3,resilience:2},scoreEffect:{aggressive:0,compliance:1,gambling:0,family:0,idealism:0}}
+]}},
+{id:'event_911',phaseMin:2,phaseMax:2,trigger:s=>!s.eventsTriggered.event_911&&s.currentPath!=='main',narrative:['2001年9月11日。你在电视上看到了双子塔倒塌的画面。整个世界在那一刻改变了。'],choice:{prompt:'9/11改变了很多人对世界的看法——',options:[
+{label:'A',text:'世界太不可预测，要更努力积累安全垫',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:5,compliance:3,resilience:3,family:2},scoreEffect:{compliance:1,family:1}},
+{label:'B',text:'既有的体系脆弱不堪，新的秩序正在诞生',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:2,network:2},scoreEffect:{idealism:2,aggressive:1}},
+{label:'C',text:'人生苦短，想做什么就去做',hintClass:'',btnClass:'',effects:{compliance:-2,resilience:-2,network:3},scoreEffect:{aggressive:2,gambling:1}}
+]}},
+{id:'event_2008',phaseMin:3,phaseMax:3,trigger:s=>!s.eventsTriggered.event_2008&&s.currentPath!=='bloomberg'&&s.currentPath!=='main',narrative:['2008年，全球金融危机爆发。雷曼兄弟倒闭，市场恐慌蔓延。'],choice:{prompt:'金融危机让你重新审视——',options:[
+{label:'A',text:'稳妥为上，保住已有的',hintClass:'hint-safe',btnClass:'choice-safe',effects:{asset:3,compliance:3,resilience:3},scoreEffect:{compliance:1}},
+{label:'B',text:'旧秩序在崩塌，新机会在诞生',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:2,network:3},scoreEffect:{idealism:2,aggressive:1}},
+{label:'C',text:'低价买入，别人恐惧我贪婪',hintClass:'',btnClass:'',effects:{asset:8,compliance:-2,family:-2},scoreEffect:{gambling:1,aggressive:1}}
+]}}
+,
+{id:'event_season',phaseMin:1,phaseMax:5,trigger:s=>!s.eventsTriggered.event_season&&Math.random()<0.25,narrative:s=>s.currentPath==='canada'?['入冬后的第一场大雪。整个城市被白色包裹，街道安静得像世界停止运转。']:s.pathOrigin==='shanghai'?['黄梅天。空气里拧得出水来，弄堂里的墙壁上都是潮印。']:['季节的转换总是悄无声息的。你某天早上推开窗，发现外面的空气不一样了——秋天来了，或者春天来了。'],choice:{prompt:'季节的变化让你——',options:[
+{label:'A',text:'想起了过去某个同样季节里的记忆',hintClass:'',btnClass:'',effects:{family:2,resilience:2},scoreEffect:{family:1}},
+{label:'B',text:'觉得自然界的变化和你正在经历的一切相比，反而让人安心',hintClass:'',btnClass:'',effects:{resilience:3},scoreEffect:{idealism:1}}
+]}},
+{id:'event_birthday',phaseMin:2,phaseMax:5,trigger:s=>!s.eventsTriggered.event_birthday&&s.stats.family>30&&Math.random()<0.3,narrative:['今天是你生日。年纪越大，越不想庆祝。但母亲不会忘记——她从来不忘记。电话响起的时候你就知道是谁。"生日快乐，"她说，"我做了你小时候最喜欢吃的面。"','你没有在吃面。你在吃三明治。但你说了谎："嗯，很好吃。"'],choice:{prompt:'挂了电话之后——',options:[
+{label:'A',text:'今晚不加班了。去一家好的餐厅，就当是替母亲吃这顿饭',hintClass:'hint-safe',btnClass:'choice-safe',effects:{family:3,resilience:2},scoreEffect:{family:1}},
+{label:'B',text:'给母亲寄了一份礼物，虽然她总说不要',hintClass:'',btnClass:'',effects:{family:2,asset:-1},relEffects:{mom:5}},
+{label:'C',text:'正常加班。生日只是普通的一天',hintClass:'',btnClass:'',effects:{compliance:1,family:-1},scoreEffect:{aggressive:1}}
+]}},
+{id:'event_health',phaseMin:3,phaseMax:5,trigger:s=>!s.eventsTriggered.event_health&&s.stats.resilience<40&&Math.random()<0.35,narrative:['体检报告出来了。大部分指标正常，但有一个箭头——向上的箭头，红颜色的。医生说了很多术语，你只听懂了一句："如果不好好注意，可能会变成大问题。"','回去的路上你一直在想：你控制得了业务策略、市场波动、法律风险，但你控制不了自己的心跳和血糖。'],choice:{prompt:'面对这个警告——',options:[
+{label:'A',text:'认真对待，调整作息和饮食。身体是革命的本钱',hintClass:'hint-safe',btnClass:'choice-safe',effects:{resilience:5,compliance:2,asset:-1},scoreEffect:{compliance:1,family:1}},
+{label:'B',text:'适当注意，但不会因此打乱工作节奏',hintClass:'',btnClass:'',effects:{resilience:2},scoreEffect:{aggressive:0}},
+{label:'C',text:'不去想它。反正现在还什么症状都没有',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:-5,asset:1},scoreEffect:{aggressive:1}}
+]}},
+{id:'event_reunion',phaseMin:3,phaseMax:5,trigger:s=>!s.eventsTriggered.event_reunion&&s.stats.network>50&&Math.random()<0.3,narrative:['多年不见的大学同学组织了一场聚餐。酒店包厢，觥筹交错。有人做老板了，有人在体制内升到处级，有人赋闲在家，有人离了两次婚。','你坐在角落里，听着他们的故事，想着自己的故事。有人喝多了，拍着你的肩膀说"你是我们班混得最好的"，又补了一句："也是变最多的。"'],choice:{prompt:'酒后他问你"值得吗"——',options:[
+{label:'A',text:'"我不确定。但我不想交换。"',hintClass:'hint-danger',btnClass:'choice-danger',effects:{resilience:2,reputation:3,family:-1},scoreEffect:{aggressive:1}},
+{label:'B',text:'"每个人选的路不一样。没有值不值。"',hintClass:'hint-safe',btnClass:'choice-safe',effects:{compliance:2,network:2},scoreEffect:{compliance:1}},
+{label:'C',text:'笑了笑没回答。有些答案说出口就不对了',hintClass:'',btnClass:'',effects:{resilience:3},scoreEffect:{idealism:1}}
+]}},
+{id:'event_abroad',phaseMin:2,phaseMax:3,trigger:s=>!s.eventsTriggered.event_abroad&&s.currentPath!=='canada'&&(s.choiceMap.prologue_dest!=='shanghai')&&Math.random()<0.3,narrative:['你第一次出国。护照上第一个边检章落下来的时候，你忽然理解了多年前你放弃的那个选择是什么。','新的语言，新的街道，新的食物。你迷路了三次，点错菜两次，但你觉得——这是你做过的最好的决定之一。'],choice:{prompt:'站在异国的街头——',options:[
+{label:'A',text:'给家里打电话，告诉他们你到了',effects:{family:2,network:1},scoreEffect:{family:1}},
+{label:'B',text:'拿出地图，一个人探索这个城市',effects:{resilience:2,network:1},scoreEffect:{aggressive:1}}
+]}},
+{id:'event_lost',phaseMin:2,phaseMax:5,trigger:s=>!s.eventsTriggered.event_lost&&Math.random()<0.2,narrative:['手机丢了——或者被偷了。你站在街上，忽然觉得和整个世界失去了联系。没有通讯录，没有日历，没有邮件——你甚至想不起任何人的电话号码。','一小时后你用酒店电话打给了助理。但那一小时的"失联"，是你过去十年里最安静的一个小时。'],choice:{prompt:'新手机到手后——',options:[
+{label:'A',text:'把所有数据恢复了，并增加了备份方案',effects:{compliance:2,asset:-1},scoreEffect:{compliance:1}},
+{label:'B',text:'数据恢复了大半，有几个人的号码就不找了——联系的人本来就越来越少',effects:{resilience:2},scoreEffect:{idealism:1}}
+]}},
+{id:'event_help',phaseMin:2,phaseMax:5,trigger:s=>!s.eventsTriggered.event_help&&Math.random()<0.25,narrative:['路边，一个老太太摔倒了。她坐在人行道上，周围的人匆匆走过，没人停下来。你犹豫了两秒——这是大城市，你不知道这是不是骗局。','然后你停下来了。你不是什么道德楷模，你只是——想不起来上次你什么时候纯粹地、不求回报地帮过别人了。'],choice:{prompt:'你蹲下来扶她——',options:[
+{label:'A',text:'叫了救护车，陪她等到家人来了才离开',effects:{resilience:2,family:3,asset:-1},scoreEffect:{family:2}},
+{label:'B',text:'确认她没事后继续赶路，但心里很轻松',effects:{resilience:3},scoreEffect:{idealism:1}}
+]}},
+{id:'event_call',phaseMin:3,phaseMax:5,trigger:s=>!s.eventsTriggered.event_call&&s.stats.family<40&&Math.random()<0.3,narrative:['凌晨两点，电话响了——来自一个你认识但很久没联系的人。你接起来，对面沉默了很久。','"我只是想听听有人说话，"他说。"你随便说点什么。"你坐在床边，脑子一片空白，然后开始讲今天晚餐吃了什么。讲完的时候，你听到他在电话那头轻轻地吐了一口气。'],choice:{prompt:'挂电话后——',options:[
+{label:'A',text:'把那个人的名字写在备忘录上：过几天再打过去',effects:{network:3,family:2},scoreEffect:{family:1},relEffects:{ajie:3}},
+{label:'B',text:'躺在床上想了很久。你也有过这样的夜晚',effects:{resilience:3},scoreEffect:{idealism:1}}
+]}},
+{id:'event_visitor',phaseMin:2,phaseMax:4,trigger:s=>!s.eventsTriggered.event_visitor&&Math.random()<0.2,narrative:['有人敲了你的门。一个年轻人，说是你以前的学弟，从大学追到这里。"我就是想见见你，看看做成了的人是什么样子。"你很尴尬，但你还是让他进来了。','你们从下午聊到晚上。他问了很多问题，你答得很诚实——包括那些你没有答案的问题。他走后你发现，你已经很久没有和一个人说这么多真话了。'],choice:{prompt:'送走他后——',options:[
+{label:'A',text:'觉得被人当作榜样，是压力也是荣幸',effects:{reputation:3,network:2,resilience:2},scoreEffect:{aggressive:0}},
+{label:'B',text:'开始反思自己——我真的配当"榜样"吗？',effects:{resilience:3,compliance:1},scoreEffect:{idealism:2}}
+]}}
+];
+
+
+/* ====== DAILY SLICES — Life texture between major scenes ====== */
+const DAILY_SLICES={
+0:[
+{id:'ds_0_1',narrative:['连云港的海风永远有股咸味。夏天傍晚，你赤脚踩在沙滩上，看远处货轮缓缓划过地平线。父亲在旁边坐着，什么也没说，只是偶尔伸手指向远处——"那边是东海，再过去是太平洋。"','你那时候还不懂"太平洋"意味着什么，但你记住了那个名字。'],choice:{prompt:'海水漫过你的脚踝——',options:[{label:'A',text:'问父亲海的那边是什么样子',effects:{family:1,resilience:1}},{label:'B',text:'捡起沙滩上的贝壳，装进口袋',effects:{resilience:2}}]}},
+{id:'ds_0_2',narrative:['父亲的书房里塞满了书。你趴在桌上翻一本旧的世界地图册，指腹划过那些五颜六色的国家和陌生的地名。加拿大那一页，画着一片枫叶。','"这是什么？"你问。父亲从报纸后面抬起头，看了一眼，说："一个很远、很冷的地方。"'],choice:{prompt:'你盯着那片枫叶——',options:[{label:'A',text:'把它临摹下来，画在自己的本子上',effects:{resilience:1,asset:-1}},{label:'B',text:'翻到下一页，看看还有什么国家',effects:{network:1,compliance:1}}]}},
+{id:'ds_0_3',narrative:['第一次吃西餐是父亲同事请客。刀叉在你手里像武器，牛排端上来的时候还在滋滋作响。你切开，发现里面是红色的。"没熟？"你小声问母亲。','她笑了笑，"外国人就吃这样的。"你硬着头皮吃完了，觉得味道还不错。'],choice:{prompt:'晚餐结束，服务员端来甜点——',options:[{label:'A',text:'尝了一口提拉米苏，觉得这是世界上最好吃的东西',effects:{family:1}},{label:'B',text:'悄悄问父亲下次还能不能来',effects:{compliance:1,network:1}}]}},
+{id:'ds_0_4',narrative:['班里转来一个新同学，从东北来的。他说话带着浓重的口音，同学们一开始笑他。你注意到他每天都是一个人坐着，中午也不去食堂。','有一天你路过他座位，看到他在本子上画地图——画得很好。'],choice:{prompt:'他抬头看了你一眼——',options:[{label:'A',text:'坐下来和他聊他的画',effects:{network:2,resilience:1}},{label:'B',text:'点点头，走开了',effects:{compliance:1}}]}},
+{id:'ds_0_5',narrative:['数学考试卷发下来，你是全班唯一一个满分。数学老师——一个秃顶但温和的中年人——在走廊里叫住你。"你的思维方式不太一样，"他说，"别浪费它。"','你不太明白他的意思，但"别浪费它"四个字，像种在脑子里的一粒种子。'],choice:{prompt:'回家后你——',options:[{label:'A',text:'把这句话写在日记本扉页',effects:{resilience:1,family:1}},{label:'B',text:'没太在意，继续和同学打篮球',effects:{network:2,compliance:1}}]}},
+{id:'ds_0_6',narrative:['暴雨停电一整晚。你点着蜡烛做作业，火光在墙上映出巨大的影子。母亲坐在旁边织毛衣，偶尔抬头看你一眼。窗外是哗哗的雨声和远处的雷。','这是你记忆中最安静的夜晚之一。'],choice:{prompt:'蜡烛快烧完了——',options:[{label:'A',text:'"妈，你小时候也这样点蜡烛做作业吗？"',effects:{family:2,resilience:1}},{label:'B',text:'趁蜡烛还没灭，赶紧把最后一道题做完',effects:{asset:1,compliance:1}}]}}
+],
+1:[
+{id:'ds_1_1',narrative:['凌晨三点。屏幕上的绿光照着你十六岁的脸。一行又一行的代码，像一门外语，也像一种宗教。你敲下最后一个分号，按下编译——零错误。','你靠在椅背上，感觉世界上没有比这更安静、更完整的事了。窗外的路灯亮着，偶尔一辆车驶过。'],choice:{prompt:'天快亮了——',options:[{label:'A',text:'再写一小时，趁思路还在',effects:{asset:1,resilience:-1}},{label:'B',text:'关掉电脑，躺到床上。明天还有课',effects:{resilience:2,compliance:1}}]}},
+{id:'ds_1_2',narrative:['第一次喝黑咖啡。苦得你皱眉，但你咽下去了。这是大学图书馆的自动贩卖机卖的，两块钱一杯。你端着纸杯走回座位，觉得自己忽然长大了——不是年龄上的，是某种说不清楚的东西。','从那以后，咖啡和键盘声成了你夜晚的背景音。'],choice:{prompt:'图书馆管理员走过来——',options:[{label:'A',text:'抬头对他笑了笑，继续看书',effects:{compliance:1,network:1}},{label:'B',text:'假装没注意，埋头在书本里',effects:{resilience:1}}]}},
+{id:'ds_1_3',narrative:['物理课。老师在讲动量守恒，粉笔在黑板上嗒嗒嗒地响。你看着窗外——操场上有人在踢球，阳光把草皮晒得发白。','前排的女生回头看了你一眼，又转回去了。你忽然觉得这个下午又漫长又短暂。'],choice:{prompt:'下课铃响了——',options:[{label:'A',text:'和小伙伴翻墙出去打游戏',effects:{network:2,compliance:-1}},{label:'B',text:'留在教室里，把上午的代码再改改',effects:{asset:1,resilience:1}}]}},
+{id:'ds_1_4',narrative:['下雨天，公交迟迟不来。你把书包顶在头上，站在站台上看着雨水在地面上砸出无数个圆圈。','周围等车的人越来越多，有人在抱怨，有人在打电话，有人在发呆。你注意到旁边一个老太太撑着伞，伞角的水滴在你的肩膀上。'],choice:{prompt:'老太太没注意到你——',options:[{label:'A',text:'往旁边让一让，不打扰她',effects:{compliance:1,family:1}},{label:'B',text:'"奶奶，您的伞真好看"',effects:{network:1,resilience:1}}]}},
+{id:'ds_1_5',narrative:['学校的二手书店在拆除前清仓甩卖。你花五块钱淘到一本《C语言程序设计》，封面磨得发白，书脊上有人用圆珠笔写了"李XX 1992.9"。','第七十三页被人折了角，旁边用铅笔写了一个"？"——某个前主人也没看懂的段落。你忽然觉得这本书有了生命。'],choice:{prompt:'书店老板问你是不是学计算机的——',options:[{label:'A',text:'"算是吧。想学。"',effects:{resilience:1}},{label:'B',text:'聊起来，他说他儿子也在学，但放弃了',effects:{network:2}}]}},
+{id:'ds_1_6',narrative:['同学聚会。火锅店里人声鼎沸，有人说考研，有人说考公，有人说家里安排了银行的工作。有人问你最近在干嘛，你犹豫了一下。"在学编程。"','"编程？那是什么？"有人问。"就是写代码，做软件。"你说完，桌上安静了两秒，然后有人岔开了话题。'],choice:{prompt:'回到家，你——',options:[{label:'A',text:'觉得他们不理解，但也不在乎',effects:{resilience:2}},{label:'B',text:'有一点动摇，但很快又打开了电脑',effects:{asset:1,resilience:1}}]}}
+],
+2:[
+{id:'ds_2_1',narrative:['凌晨一点，办公室只剩你和保洁阿姨。她推着吸尘器从你身后经过，看了一眼你的屏幕——密密麻麻的英文和数字。她什么都没说，给你倒了杯热水。','你接过杯子，说了声谢谢。她摆摆手，推着吸尘器去了下一层。这个城市里，深夜工作的人不止你一个。'],choice:{prompt:'热水的蒸汽模糊了镜片——',options:[{label:'A',text:'喝完这杯就回家',effects:{compliance:1}},{label:'B',text:'提提神，还能再做一会儿',effects:{asset:1,resilience:-1}}]}},
+{id:'ds_2_2',narrative:['同事请吃饭。日料店，大家喝清酒，吐槽老板，聊房贷。有人说应该趁年轻去创业，有人说房子比创业靠谱。','你听着，偶尔应和一句。他们不知道你已经在偷偷写自己的项目了。'],choice:{prompt:'账单来了——',options:[{label:'A',text:'抢着买单，"这顿算我的"',effects:{asset:-1,network:2}},{label:'B',text:'AA，不欠人情',effects:{compliance:1}}]}},
+{id:'ds_2_3',narrative:['地铁上，你看到一个人在看你的公司年报。你不知道他是分析师还是普通读者，但他翻页的速度很慢，在某一页停留了很久。','你想问他看到了什么，但地铁到站了，他下了车。你们从此不会再见面。'],choice:{prompt:'下一站你要下了——',options:[{label:'A',text:'在出站口的楼梯上回头看一眼',effects:{resilience:1}},{label:'B',text:'头也不回地上楼，今晚还有代码要写',effects:{asset:1,compliance:-1}}]}},
+{id:'ds_2_4',narrative:['季度评审。老板在会议上提了你的名字。"做得很扎实。"五个字，会议室里几个人看了你一眼。你想装作若无其事，但耳朵还是热了。','散会后你在洗手间里对着镜子笑了两秒。然后继续面无表情地走回工位。'],choice:{prompt:'回到工位——',options:[{label:'A',text:'给家里发个消息，"今天被表扬了"',effects:{family:2}},{label:'B',text:'低调处理，把精力放在下一个项目',effects:{asset:1,resilience:1}}]}},
+{id:'ds_2_5',narrative:['第一次坐商务舱。空姐蹲下来问你要什么饮料，你愣了一下——以前从来没有人蹲下来问过你。你点了一杯橙汁，和以前坐经济舱点的一模一样。','旁边的西装男在翻PPT，你看了一眼，他翻的正是金融科技行业的报告。'],choice:{prompt:'飞行中——',options:[{label:'A',text:'和旁边的西装男聊聊，也许能交个朋友',effects:{network:2}},{label:'B',text:'戴上耳机，享受难得的清净',effects:{resilience:2}}]}},
+{id:'ds_2_6',narrative:['公寓楼下的便利店老板已经认识你了。每天深夜你去买三明治和咖啡的时候，他都会说"又加班？"然后多给你塞一包纸巾。"上次你感冒了，"他说，"看你擤了好几天的鼻涕。"','你还以为没人注意到。'],choice:{prompt:'结账时你——',options:[{label:'A',text:'多买了瓶饮料送给他，"您也辛苦了"',effects:{network:2,family:1}},{label:'B',text:'客气地说声谢谢，提着东西上楼',effects:{compliance:1}}]}}
+],
+3:[
+{id:'ds_3_1',narrative:['一本叫《黑天鹅》的书改变了你看世界的方式。塔勒布说，真正改变历史的事件，都是那些没人预料到的。你合上书，看着窗外，想着比特币是不是就是这样一只"黑天鹅"。','后来这本书你送了很多人。有些人读了，有些人没读——就像比特币一样。'],choice:{prompt:'书被你放在床头——',options:[{label:'A',text:'睡前翻几页，有些段落你已经背下来了',effects:{resilience:1}},{label:'B',text:'开始看下一本，《反脆弱》',effects:{asset:1,resilience:1}}]}},
+{id:'ds_3_2',narrative:['凌晨三点，比特币从600美元跌到400。你想睡，但每十分钟起来看一次K线。屏幕上的红蜡烛，一根比一根长。','你想起小时候拼过的拼图——缺一块就是不完。但现在你不知道缺的那块是什么。'],choice:{prompt:'手机亮了——',options:[{label:'A',text:'关掉行情APP，强迫自己睡觉',effects:{resilience:2,compliance:1}},{label:'B',text:'继续盯着，今晚不睡了',effects:{asset:-1,resilience:-1}}]}},
+{id:'ds_3_3',narrative:['和母亲通话完毕，手机屏幕显示通话时长：14分28秒。她说她很好，不用担心。但你知道她的"很好"和你的"很好"不是一个意思。','窗外的城市灯火通明，但你觉得有些暗。'],choice:{prompt:'挂电话后——',options:[{label:'A',text:'订一张周末回家的机票',effects:{family:3,asset:-1}},{label:'B',text:'打开电脑继续工作，化愧疚为动力',effects:{asset:1,family:-1}}]}},
+{id:'ds_3_4',narrative:['第一次有人请你做演讲。大学礼堂，三百个座位，坐了大概一半。你穿着不太合身的西装，站在台上，灯光太亮，你看不清台下任何人的脸。','你清了清嗓子，开始讲。讲到中间，有一次有人鼓掌，你很意外——你觉得那一段讲得并不好。'],choice:{prompt:'演讲结束——',options:[{label:'A',text:'和留下来提问的学生多聊一会儿',effects:{network:2,reputation:1}},{label:'B',text:'收起电脑回酒店，明天还有事',effects:{compliance:1,asset:1}}]}},
+{id:'ds_3_5',narrative:['健身房。你在跑步机上气喘吁吁的时候，忽然想起十二岁那个在沙滩上奔跑的自己。那时候你跑多久都不累，因为追的是海浪，不是目标。','现在的每一步都有配速、有心率、有卡路里。但你跑着跑着，好像忽然想通了一个纠缠已久的方案——不是想通的，是跑通的。'],choice:{prompt:'跑完后——',options:[{label:'A',text:'在手机上记下刚才迸发的想法',effects:{asset:1,resilience:1}},{label:'B',text:'什么都不想，洗完澡回家',effects:{compliance:1,resilience:1}}]}},
+{id:'ds_3_6',narrative:['买了一辆好车，但不太会开。交车那天销售讲了四十分钟的功能，你只记住了一个：启动按钮。','你开着新车在城市里转了三圈，不知道该去哪里。最后你把车停在便利店门口，进去买了一杯和平时一样的咖啡。'],choice:{prompt:'坐在新车里——',options:[{label:'A',text:'拨通了母亲的电话，"妈，我买车了"',effects:{family:2}},{label:'B',text:'一个人安静地坐了一会儿，感受这一刻',effects:{resilience:2}}]}}
+],
+4:[
+{id:'ds_4_1',narrative:['凌晨四点，代码终于跑通了。你站起来，发现腿麻了。办公室里只有你一个人，白板上画满了笔迹潦草的架构图。','你下楼去便利店，店员换班了，新的小哥在打瞌睡。你拿了面包和牛奶，发现口袋里没有零钱。小哥揉了揉眼睛，说"算了，下次一起给。"'],choice:{prompt:'第二天——',options:[{label:'A',text:'带了双倍的钱还给小哥，还记得带了一杯咖啡',effects:{network:2,family:1}},{label:'B',text:'忙得忘了，下次去的时候补',effects:{compliance:-1}}]}},
+{id:'ds_4_2',narrative:['团队去吃火锅，红油翻滚。有人在讲段子，有人在讨论技术选型，有人在偷偷涮了一盘肥牛。你坐在中间，看着这群年轻人，忽然觉得自己老了。','但他们叫你"老大"的时候，你也觉得挺暖的。'],choice:{prompt:'锅底快干了——',options:[{label:'A',text:'叫服务员加汤，然后给大家讲一个创业的段子',effects:{network:2,resilience:1}},{label:'B',text:'安静地吃着，看着大家闹',effects:{family:1}}]}},
+{id:'ds_4_3',narrative:['收到一封手写信——不是邮件，是真的信。一个用户从巴西寄来的，英文不太流利，但意思很清楚：你的交易所帮他保住了他母亲的医药费。','你把信放在桌上，看了很久。那天你写代码的时候，手指比平时更稳。'],choice:{prompt:'信被你——',options:[{label:'A',text:'放在抽屉里，偶尔翻出来看看',effects:{resilience:2}},{label:'B',text:'拍照发到团队群里，告诉大家我们在做什么',effects:{network:2,resilience:1}}]}},
+{id:'ds_4_4',narrative:['第一个员工的离职邮件。"不是因为公司不好，是我太累了。"你看着那行字，想起他刚加入时眼里的光。你回复了很久，删删改改，最后只发了四个字："好好休息。"','你确实没有亏待他。但你也知道，"累"是真实的。'],choice:{prompt:'他走后——',options:[{label:'A',text:'给团队开了个会，"如果累了，可以直说"',effects:{network:2,compliance:1}},{label:'B',text:'自己消化，继续推进下一阶段计划',effects:{resilience:1,asset:1}}]}},
+{id:'ds_4_5',narrative:['在酒店房间里，CNN 提到了你的名字。主持人用的是那种不冷不热的语调，旁边放了一张你的照片——角度不太好，你看起来有点凶。','你关了电视，但过了一会儿又打开了。你也不知道为什么。'],choice:{prompt:'电视开着——',options:[{label:'A',text:'看完整个新闻，然后打电话给律师讨论',effects:{compliance:1,network:1}},{label:'B',text:'关掉，该干嘛干嘛。新闻明天就换别的了',effects:{resilience:2}}]}},
+{id:'ds_4_6',narrative:['签下第一个百万美元的合同。对方是一家大机构，谈判了三个月，改了六版方案。签字的时候你的手在抖——不是因为紧张，是某种"终于"的感觉。','签完你给母亲打了个电话。她没听懂你在说什么，但她听出了你声音里的高兴。'],choice:{prompt:'挂了电话——',options:[{label:'A',text:'一个人在会议室里坐了很久',effects:{resilience:2}},{label:'B',text:'叫上团队出去庆祝',effects:{network:2,family:1}}]}}
+],
+5:[
+{id:'ds_5_1',narrative:['你已经分不清时差了。东京凌晨四点是纽约下午三点，迪拜早上七点是你应该睡觉的时间。你在不同城市的酒店醒来，看着不同的天花板，想不起昨晚睡的是哪张床。','但这种漂泊给了你一种奇怪的安全感——没有"家"就没有"离家"。'],choice:{prompt:'又是一个陌生的城市——',options:[{label:'A',text:'给某个老朋友发条消息，"最近还好吗"',effects:{network:2,family:1}},{label:'B',text:'不联系任何人，明天的会议还需要准备',effects:{asset:1,compliance:-1}}]}},
+{id:'ds_5_2',narrative:['有人在你面前哭了。是一个年轻的员工，因为工作压力太大。你有点慌——你不是那种会安慰人的人。','你递过去一张纸巾。他接过去，擦了擦眼睛，说"对不起，老大。"你说"没事。"然后你们尴尬地沉默了一会儿。'],choice:{prompt:'他走后——',options:[{label:'A',text:'找到他的主管，聊了聊他的情况',effects:{network:2,compliance:1}},{label:'B',text:'觉得这是成长的代价，继续处理下一件事',effects:{asset:1}}]}},
+{id:'ds_5_3',narrative:['深夜你翻出童年的相册。那时候你很瘦，站在连云港老房子的门前，穿着母亲织的毛衣，看起来有点呆。照片泛黄了，边角卷起来。','你看着那个小孩，觉得他是另一个人。但你知道他不是。'],choice:{prompt:'合上相册——',options:[{label:'A',text:'给母亲发了条消息，"谢谢"',effects:{family:3}},{label:'B',text:'把相册放回柜子深处，继续处理邮件',effects:{asset:1}}]}},
+{id:'ds_5_4',narrative:['健身房里，你发现自己做不了十个引体向上了。二十年前你能做二十个。镜子里的你发际线后退，腰有些僵硬——快五十了，不管你愿不愿意承认。','你扶着器械喘气，想起年轻时熬通宵第二天还能精神抖擞。现在不行了。'],choice:{prompt:'从健身房出来——',options:[{label:'A',text:'预约了体检，认真的那种',effects:{resilience:2,compliance:1}},{label:'B',text:'给自己多加了十分钟有氧',effects:{resilience:1}}]}},
+{id:'ds_5_5',narrative:['律师费账单到了。你在桌上看了一眼那个数字，把它翻了过去。不是付不起——是那个数字提醒你，你活在一个什么样的系统里。','有时候你想，你付的每一分律师费，都在买一张"继续活着"的门票。'],choice:{prompt:'账单被压在文件下面——',options:[{label:'A',text:'和律师通个电话，了解每个官司的进展',effects:{compliance:2}},{label:'B',text:'不去想，交给团队处理',effects:{resilience:1}}]}},
+{id:'ds_5_6',narrative:['很久没吃过连云港的海鲜了。你在迪拜的一家高级日料店吃了海胆，味道很好，但不是那种味道。','你想起了那种海风咸湿里夹杂着鱼腥的气息，想起了市场上老头叫卖的声音——都是在三十年前的秋天。'],choice:{prompt:'放下筷子——',options:[{label:'A',text:'也许该回去看看了',effects:{family:2,resilience:1}},{label:'B',text:'有些味道，只属于过去。不强求',effects:{resilience:2}}]}}
+],
+6:[
+{id:'ds_6_1',narrative:['入狱第一天。早餐是面包、果酱、一小盒牛奶。你坐在窄窄的铺位上，看着铁窗外的天空——很蓝，和你在连云港看过的天空一样蓝。','狱友是个盗窃犯，四十多岁，对你很客气。"你是那个做比特币的吧？"他说，"我买过，亏了一万多。"'],choice:{prompt:'你看着他——',options:[{label:'A',text:'"对，对不起。"',effects:{resilience:1,family:1}},{label:'B',text:'点了点头，没什么可说的',effects:{compliance:1}}]}},
+{id:'ds_6_2',narrative:['狱友的故事比你的复杂得多。父亲酗酒，母亲改嫁，十四岁出来混社会，最后一次盗窃被抓是因为想把偷来的钱寄给他妹妹。','他在监狱里学会了读书，读的第一本是《活着》。他说："这哥们比我还惨。"你笑了——这四个月来第一次。'],choice:{prompt:'他问你是不是觉得他活该——',options:[{label:'A',text:'"每个人都有自己的路。我不评判。"',effects:{network:2,resilience:1}},{label:'B',text:'"你妹妹收到钱了吗？"',effects:{family:2,network:1}}]}},
+{id:'ds_6_3',narrative:['出狱那天，阳光很刺眼。你站在监狱门口，手机、钱包、结婚戒指被还回来的时候，你觉得它们都变轻了。','你做了四十七年来最奢侈的一件事：站在路边，什么也不做，什么也不想，看着行人、车辆、围栏上的鸟。'],choice:{prompt:'你深吸一口气——',options:[{label:'A',text:'打电话给母亲，"妈，我出来了"',effects:{family:3,resilience:2}},{label:'B',text:'给最信任的同事发消息，"我们从头再来"',effects:{network:2,resilience:2}}]}},
+{id:'ds_6_4',narrative:['出狱后第一次用自己的手机拍照——拍的是路边一棵树。不是什么特别的树，就是一棵普通的行道树，叶子在风里沙沙响。','你以前从来不拍树。以前你的相册里只有白板、PPT、发票。现在你觉得树比那些都好看。'],choice:{prompt:'你把照片——',options:[{label:'A',text:'设为手机壁纸，提醒自己记得呼吸',effects:{resilience:2}},{label:'B',text:'发给小雨，"这是我今天看到的最好的东西"',effects:{family:2,network:1}}]}}
+]
+};
+
+/* ====== MICRO ARCS — 6 small story arcs ====== */
+const MICRO_ARCS=[
+{id:'ma_bookworm',phaseMin:1,phaseMax:3,trigger:s=>{const bc=s.choices.filter(c=>c.option===0&&(c.scene===2||c.scene===1));return bc.length>=2&&!s.microArcsTriggered?.ma_bookworm},scenes:[
+{narrative:['你在图书馆最角落的地方发现了一本旧书——《禅与摩托车维修艺术》。书名太奇怪了，你忍不住从书架上抽出来。','你在那个角落坐了一整个下午，没有人来找过你。当你合上书的时候，图书馆快关门了。你抬起头，觉得世界比早上安静了很多。'],choice:{prompt:'书被你还了回去——',options:[{label:'A',text:'借出来，这本书值得再读一遍',effects:{resilience:3,compliance:-1}},{label:'B',text:'放回书架，但那段话你记住了',effects:{resilience:2}}]}},
+{narrative:['这本书改变了一些东西——不是你的职业选择，不是你的资产配置，是你的某种底层逻辑。你开始用一种不同的方式看待决策：把问题拆解到最小单元，然后找那个最干净的答案。','后来的很多次，当所有人都在恐慌的时候，你反而很平静。你常常想起那本被翻烂了的书。'],choice:{prompt:'多年后你想起了那本书——',options:[{label:'A',text:'在二手书店买了一本同样版本的，放在办公室',effects:{resilience:2,asset:-1}},{label:'B',text:'推荐给一个正在焦虑的朋友',effects:{network:3}}]}}
+]},
+{id:'ma_health',phaseMin:2,phaseMax:4,trigger:s=>s.stats.resilience<25&&!s.microArcsTriggered?.ma_health,scenes:[
+{narrative:['你已经连续三十天每天睡不到五小时了。今天早上刷牙的时候，牙龈出血。你看着镜子里发红的眼睛，忽然觉得不认识这个人了。','身体在用最原始的方式告诉你：停下来。但你没有停。'],choice:{prompt:'你承认——',options:[{label:'A',text:'预约了医生。明天该休息了',effects:{resilience:5,compliance:2,asset:-3}},{label:'B',text:'没事。再撑一撑，项目就上线了',effects:{resilience:-3,asset:2}}]}},
+{narrative:['诊室的灯光惨白。医生翻着你的化验单，表情没有变化。"你需要休息，"他说，"不是建议，是医嘱。"','你把诊断单塞进包里，在出租车上看着窗外的城市一闪一闪地往后退。你忽然很想家。'],choice:{prompt:'回到住处——',options:[{label:'A',text:'取消了三天的会，给自己放个假',effects:{resilience:5,family:2}},{label:'B',text:'继续工作，但减少了加班',effects:{resilience:2,compliance:1,asset:-1}}]}}
+]},
+{id:'ma_reunion',phaseMin:3,phaseMax:5,trigger:s=>s.stats.network>70&&!s.microArcsTriggered?.ma_reunion,scenes:[
+{narrative:['一个很久没联系的高中同学忽然发了消息。"嘿，好久不见。我在新闻上看到你了，牛逼啊。"','你们约在一家茶馆见面。他胖了，头发少了，但笑起来还是那个样子。他还在银行做柜员，去年刚离了婚。'],choice:{prompt:'他问你过得好不好——',options:[{label:'A',text:'"说实话？一半好，一半不好。但好的那一半，是真的好"',effects:{network:2,resilience:2}},{label:'B',text:'"挺好的。你呢？"转移话题',effects:{compliance:1}}]}},
+{narrative:['聊了两个小时。他给你看他女儿的照片，你给他说了两次差点破产的经历。你们都笑了——不是因为好笑，是因为都过去了。','临走的时候他拍了拍你的肩膀。"你这家伙，没想到你真的做成了。"'],choice:{prompt:'分别时——',options:[{label:'A',text:'"有空常聚。"你知道也许没有下一次',effects:{network:1,family:1}},{label:'B',text:'"我帮你留意一下工作机会"',effects:{network:3}}]}}
+]},
+{id:'ma_night',phaseMin:3,phaseMax:5,trigger:s=>s.stats.family<25&&!s.microArcsTriggered?.ma_night,scenes:[
+{narrative:['又是凌晨三点。你躺在酒店床上，天花板太高，房间太安静。你打开手机，通讯录里有一千多个人，但你想不出可以在这个时间打给谁。','你翻到母亲的号码，看了看时间——凌晨三点。你关掉手机，翻了个身。天花板还是太高。'],choice:{prompt:'天亮后你对自己说——',options:[{label:'A',text:'"该打个电话了。"',effects:{family:3,resilience:1}},{label:'B',text:'"忙完这阵再说。"',effects:{asset:1,family:-1}}]}},
+{narrative:['第二天你确实打了电话。母亲接起来的时候声音里有掩饰不住的高兴。你们聊了十五分钟——天气、身体、隔壁的猫。她没问你工作，你也没说。','挂了电话你才知道，你需要的不是解决问题——你只需要被提醒，这个世界上有人无条件地希望你过得好。'],choice:{prompt:'挂电话后你做了个决定——',options:[{label:'A',text:'以后至少每周打一个电话',effects:{family:5,compliance:1}},{label:'B',text:'该回去看看了',effects:{family:3,resilience:2}}]}}
+]},
+{id:'ma_desire',phaseMin:4,phaseMax:5,trigger:s=>s.stats.asset>80&&!s.microArcsTriggered?.ma_desire,scenes:[
+{narrative:['你的银行账户数字忽然到了一个让你觉得不真实的水平。不是几百几千——是买一条街都够的水平。你看着那个数字，感觉世界在你脚下变薄了。','但那天晚上你去便利店买杯面的时候，收银员说"三十块"。你居然犹豫了一下——不是因为钱不够，是因为你很久没自己付过钱了。'],choice:{prompt:'杯面泡好了——',options:[{label:'A',text:'价格不该影响对生活中小事的感受',effects:{resilience:2,compliance:1}},{label:'B',text:'是的，你已经变了。但变化不一定全是坏的',effects:{asset:1}}]}},
+{narrative:['财富改变了很多人对你的态度。有人对你更客气了，有人在背后说你是投机客，有人希望你给他投资，有人希望你失败。','你开始分不清谁是朋友——或者说，你知道了谁不是。'],choice:{prompt:'你决定——',options:[{label:'A',text:'信任那些在你有钱之前就对你好的人',effects:{network:2,family:2}},{label:'B',text:'建立更严格的边界，减少社交',effects:{compliance:2,resilience:1}}]}}
+]},
+{id:'ma_kindness',phaseMin:2,phaseMax:5,trigger:s=>Math.random()<0.2&&!s.microArcsTriggered?.ma_kindness,scenes:[
+{narrative:['你在机场丢了登机牌。一个陌生人在垃圾桶旁边捡到了，跑着追上你。他喘着气说"先生你的登机牌"，然后转身就走了。','你甚至没有看清他的脸。但整个飞行途中你都在想这个人——他本可以不管，但他跑了大概三百米。'],choice:{prompt:'落地后——',options:[{label:'A',text:'这件事让你一整天都心情很好',effects:{resilience:2}},{label:'B',text:'提醒自己，下次也帮一个陌生人',effects:{network:1,compliance:1}}]}},
+{narrative:['后来你真的帮了一个陌生人。在加油站，一个年轻人翻遍口袋差五块钱，你替他付了。他结结巴巴地道谢，你摆了摆手。','开车离开的时候，你想起了当年便利店里借给你零钱的小哥。善意像接力棒——你接了，就得传下去。'],choice:{prompt:'回到车上——',options:[{label:'A',text:'觉得自己做了一件小事，但这些小事组成人生的底色',effects:{resilience:3,family:1}},{label:'B',text:'继续赶路。不过心情轻松了很多',effects:{resilience:2}}]}}
+]}
+];
+
+/* ====== RANDOM ENCOUNTERS — 14 passing lives ====== */
+const RANDOM_ENCOUNTERS=[
+{id:'re_taxi',phaseMin:2,phaseMax:5,narrative:['出租车司机是个六十多岁的老头，一路上没说话。快到的时候，他忽然开口："我开出租三十年了。以前拉过一个外国人，他问我北京在哪。我说不知道，把他气坏了。"','他笑了笑，镜子里他的眼角全是皱纹。"不知道又怎样呢？我把车开稳不就完了。"'],choice:{prompt:'到地方了——',options:[{label:'A',text:'多付了十块钱，"给您的故事买单"',effects:{network:1}},{label:'B',text:'"您说得对。把车开稳就够了。"',effects:{resilience:1,compliance:1}}]}},
+{id:'re_konbini',phaseMin:2,phaseMax:5,narrative:['深夜便利店。你站在冷柜前犹豫要喝哪种牛奶的时候，旁边一个女生也在犹豫。你们对视了一眼，都笑了。','她说："这个好喝。"指的是草莓味的。你拿了一盒。"如果不好喝，我会在心里记恨你。"你们又笑了，然后各自去结账。'],choice:{prompt:'走出便利店——',options:[{label:'A',text:'草莓牛奶确实好喝。你对夜空笑了一下',effects:{resilience:1}},{label:'B',text:'把这件事记在笔记本最后面，当一个小彩蛋',effects:{family:1}}]}},
+{id:'re_subway',phaseMin:2,phaseMax:4,narrative:['地铁站通道里，有人在拉二胡。《二泉映月》。你听过无数次，但这次你停下了。不是因为拉得好——拉得一般——是因为你忽然听懂了。','你放下一张纸币，他没有看你，继续拉着。一首曲子，两个陌生人，三分钟的相遇，永远不再见。'],choice:{prompt:'地铁进站了——',options:[{label:'A',text:'再听一会儿，等下一班',effects:{resilience:2,family:-1}},{label:'B',text:'匆匆上车，那个音符跟着你进了车厢',effects:{resilience:1}}]}},
+{id:'re_cafe',phaseMin:2,phaseMax:4,narrative:['咖啡馆的角落里坐着一个老人。他每天都在那里，点一杯美式，看一份报纸，待两个小时。今天他旁边有空位，你坐了过去。','他开口了。"年轻人，你做什么的？"你说你在做技术。他点点头，"我年轻时也是工程师。造桥的。"他翻开报纸，给你看一座桥的照片。"这座。"'],choice:{prompt:'老人看着你——',options:[{label:'A',text:'"桥还在用吗？"',effects:{network:1,resilience:1}},{label:'B',text:'"您觉得桥和代码，哪个更难？"',effects:{network:2}}]}},
+{id:'re_hospital',phaseMin:3,phaseMax:5,narrative:['在医院候诊室，旁边坐着一个老太太。她一直在看手机，但手机屏是暗的。过了一会儿你发现——她不是在"看"手机，她是在等它响。','她注意到你在看她，不好意思地笑了笑。"等我女儿电话"，她说，"她说今天打。"你点点头。你也有过等电话的时刻。'],choice:{prompt:'你站起来去取药——',options:[{label:'A',text:'走过时轻轻说了句"她会打的"',effects:{family:1}},{label:'B',text:'什么都没说，但在心里希望电话会响',effects:{resilience:1}}]}},
+{id:'re_airport',phaseMin:3,phaseMax:5,narrative:['候机厅里，旁边坐着一个人，看起来和你一样疲惫。你们互相看了一眼，他先说："你也飞了四十个小时？"你点头。"值吗？"他问。','你想了想。"我希望是。"他说："我也是。"然后你们的航班都开始登机了，没有再说什么。'],choice:{prompt:'登机后——',options:[{label:'A',text:'想起那个问题，在便签上写下了答案',effects:{resilience:2}},{label:'B',text:'戴上眼罩，这个问题先放一放',effects:{compliance:1}}]}},
+{id:'re_fisherman',phaseMin:0,phaseMax:1,narrative:['连云港码头，你遇到了一个老渔民。他在补渔网，手粗糙得像树皮。你蹲在旁边看了十分钟。','他没抬头，说："小孩，想学？"你点头。他把梭子递给你，教你怎么穿线——动作又慢又稳。"要沉住气，"他说，"着急的人补不好网。"'],choice:{prompt:'梭子在你手里——',options:[{label:'A',text:'小心翼翼地试了一次，穿歪了',effects:{resilience:1}},{label:'B',text:'"爷爷，你打了多少年的鱼？"',effects:{network:1,family:1}}]}},
+{id:'re_teacher2',phaseMin:1,phaseMax:1,narrative:['不是每个老师都懂你。语文老师在课堂上念了你的作文，念完说："你的文章太\'实用\'了，少了点诗意。"你不太高兴，但你记住了"诗意"这个词。','后来你写代码的时候，也在想什么是代码的"诗意"。简洁？优雅？还是一种你不需要解释别人就能看懂的东西？'],choice:{prompt:'放学后你——',options:[{label:'A',text:'写了一首打油诗，藏在日记本里',effects:{resilience:1}},{label:'B',text:'把老师的评价写在了编程书的扉页',effects:{compliance:1,resilience:1}}]}},
+{id:'re_boss',phaseMin:2,phaseMax:3,narrative:['面试。对面的老人是你的终审面试官，满头白发，但目光锐利。他翻着你的简历，问了一个你从没准备过的问题："你觉得自己十年后会在哪里？"','你思考了很长时间。他耐心地等着。然后你说了一个不是标准答案的答案。"我不知道。但我知道我在找什么。"'],choice:{prompt:'他合上简历——',options:[{label:'A',text:'"这个答案比标准答案好。"他笑了',effects:{network:2,resilience:1}},{label:'B',text:'他没说什么，但你感觉到他在思考',effects:{compliance:1}}]}},
+{id:'re_snow',phaseMin:2,phaseMax:3,narrative:['今年的第一场雪。你走出办公室的时候，整个停车场已经白了。你站在门口看着雪往下落的样子，想起很久以前读过的一句诗——好像是什么"天地一沙鸥"。','你拿出手机想拍照，但又放下了。有些东西只属于眼睛，不属于相册。'],choice:{prompt:'雪落在你的肩膀上——',options:[{label:'A',text:'站了一会儿，让雪在身上停留',effects:{resilience:1,family:1}},{label:'B',text:'抖了抖肩膀，走向停车场',effects:{compliance:1}}]}},
+{id:'re_waiter',phaseMin:3,phaseMax:5,narrative:['凌晨四点，酒店餐厅。你是唯一一个吃饭的人。服务员靠在吧台上看手机，你走过去加咖啡的时候，他抬头对你笑了笑，说："您和一年前的我一样，半夜不睡觉。"','他以前在投行工作，辞职是因为体检报告上画满了红线。"有时候，停下来比继续更需要勇气。"'],choice:{prompt:'咖啡加好了——',options:[{label:'A',text:'"那你后悔吗？"',effects:{network:1,resilience:1}},{label:'B',text:'举起咖啡杯，"敬停下来的勇气"',effects:{resilience:2}}]}},
+{id:'re_postman',phaseMin:4,phaseMax:5,narrative:['前台递给你一封信——手写的，寄件地址是连云港。你拆开之前就知道是谁寄的。信很短："你爸说在电视上看到你了。他说你瘦了。妈。"','你把信放进西装内袋。这一天你开了六个会，签了三份合同，和两个政府官员通了电话。但你脑子里一直是那封信。'],choice:{prompt:'晚上回到酒店——',options:[{label:'A',text:'回了封信。写了三个字：我很好。但划掉了，重新写',effects:{family:3}},{label:'B',text:'没有回信。但把信放在枕头边',effects:{family:2,resilience:1}}]}},
+{id:'re_guard',phaseMin:5,phaseMax:6,narrative:['办公楼下面的保安是个退伍军人。每次你深夜下班的时候他都跟你说"辛苦了"，你回答"您也辛苦了"。这句话你们重复了大概五百次。','有一天他拦住你，递给你一个苹果。"今天平安夜。"你接过苹果的时候，发现他的手套破了一个洞。'],choice:{prompt:'你拿着苹果——',options:[{label:'A',text:'给他买了一双新手套，第二天放在他桌上',effects:{network:2,family:2}},{label:'B',text:'认真地说了一声"圣诞快乐"',effects:{network:1,family:1}}]}},
+{id:'re_neighbor',phaseMin:2,phaseMax:4,narrative:['公寓的新邻居搬来了。一个年轻女孩，养了一只猫。猫经常跑到你的门口蹲着。你抱怨过一次，但后来发现猫比大多数人好相处。','有一天她敲门道歉，带了猫的照片做赔罪。你收下了照片，贴在了冰箱上。'],choice:{prompt:'你看着冰箱上的猫——',options:[{label:'A',text:'给他们买了一个猫玩具，放在门口',effects:{network:1,family:1}},{label:'B',text:'笑了笑，觉得生活有时候就是这么简单',effects:{resilience:1}}]}}
+];
+
+/* ====== ENDINGS — 22 V4 endings ====== */
+const ENDINGS={
+fate_child:{tag:'LEGENDARY ENDING',emoji:'🏆',title:'命运之子',text:'你的选择路径与现实中的赵长鹏惊人地吻合。移民加拿大、坚持编程、辞职创业、卖房梭哈比特币、钻石手持有、拒绝Mt.Gox、ICO启动币安、补偿用户、最终认罪和解。你用半生赌出了一个帝国，又亲手把一部分还了回去。只有0.1%的人能走上这条路——你走了。',rarity:'legendary',gradient:['#F0B90B','#D4A50A'],quote:'4'},
+diamond:{tag:'EPIC ENDING',emoji:'💎',title:'钻石手',text:'你在每一个关键节点都选择了最激进的路线。你的资产远超常人，但你的法律风险也远超任何人。出狱后，你仍然是这个星球上最富有的加密货币持有者之一——前提是你的冷钱包还没被没收。',rarity:'epic',gradient:['#00CEC9','#0ECB81'],quote:'真正的信仰不需要止损'},
+steady:{tag:'COMMON ENDING',emoji:'🪙',title:'稳健人生',text:'你在每一个关键节点都选择了安全的路线。你活得很安全，但偶尔会想——如果当年再勇敢一点呢？',rarity:'common',gradient:['#636E72','#2D3436'],quote:'安全从来不是免费的'},
+zero:{tag:'RARE ENDING',emoji:'💀',title:'归零',text:'你的人生像一根不断下探的K线。最终，你的资产归零，声望扫地，官司缠身。你坐在出租屋里，想起那个在火锅店说出"那就干啊"的夜晚。',rarity:'rare',gradient:['#F6465D','#D63031'],quote:'赌徒最大的错觉，就是以为自己能赢回来'},
+redemption:{tag:'RARE ENDING',emoji:'⚖️',title:'救赎',text:'你在每一个合规的十字路口都选择了正确的方向。币安没有成为最疯狂的交易所，但它成为了最受监管信任的平台。少了传奇，多了安稳。',rarity:'rare',gradient:['#0ECB81','#00CEC9'],quote:'合规不是束缚，是铠甲'},
+family_happy:{tag:'RARE ENDING',emoji:'🏠',title:'家庭幸福',text:'你放下了那个叫"币安"的梦。你找到了一个更大的梦——家人围坐在餐桌旁，孩子在院子里奔跑。那不是你的故事了。你的故事，是此刻窗外的夕阳，和厨房里飘来的饭菜香。',rarity:'rare',gradient:['#E84393','#FD79A8'],quote:'放下，也是一种勇气'},
+tech_idealist:{tag:'EPIC ENDING',emoji:'🔬',title:'技术理想主义',text:'你始终相信技术能改变世界，但你不想改变世界的方式是建一个交易所。你做了开源项目、写了技术博客、在大学讲课。你从未登上福布斯，但你的GitHub上有几万个star。',rarity:'epic',gradient:['#2B7DE9','#6C5CE7'],quote:'有人建帝国，有人挖金矿，而你——你选择了造路'},
+dark_undercurrent:{tag:'EPIC ENDING',emoji:'🌑',title:'暗流涌动',text:'你找到了监管的缝隙，并在那里建立了自己的领地。你很安全，也很孤独。有人说你是罪犯，有人说你是自由战士。你自己呢？你已经很久不想这个问题了。',rarity:'epic',gradient:['#2D3436','#636E72'],quote:'在黑暗中待久了，光会刺眼'},
+gambler:{tag:'RARE ENDING',emoji:'🎰',title:'赌徒末路',text:'你把人生当成了一场没有止损的交易。市场最终教会了你：不是每个all-in都有奇迹。',rarity:'rare',gradient:['#D63031','#F6465D'],quote:'赌徒最大的错觉，就是以为自己能赢回来'},
+love_together:{tag:'RARE ENDING',emoji:'💕',title:'执子之手',text:'不管事业如何起伏，你身边始终有一个人。她是小雨——从青梅竹马到白头偕老。在这条充满风险的路上，她是你最坚定的持有。',rarity:'rare',gradient:['#E84393','#FDCB6E'],quote:'最长情的持有，叫陪伴'},
+lonely:{tag:'COMMON ENDING',emoji:'💔',title:'孤独终老',text:'你追求了事业，但失去了所有人。亲情疏远，友情断裂，爱情从未开始。你坐在空荡荡的房间里，手机里没有一条未读消息。',rarity:'common',gradient:['#636E72','#2D3436'],quote:'人生最大的风险，不是失败，是无人分享'},
+best_friend:{tag:'RARE ENDING',emoji:'🤝',title:'一生挚友',text:'阿杰从高中就跟着你，一路走到今天。你们吵过架、分过手、又和好。但到最后，你回头一看——他还在。',rarity:'rare',gradient:['#F39C12','#E67E22'],quote:'最好的投资，是信任对的人'},
+wallstreet:{tag:'RARE ENDING',emoji:'🏢',title:'华尔街之巅',text:'你选择了华尔街，华尔街给了你体面。曼哈顿的灯光很温暖，你的威士忌很醇。这就够了。',rarity:'rare',gradient:['#2B7DE9','#0ECB81'],quote:'金笼，也是笼'},
+silicon_valley:{tag:'EPIC ENDING',emoji:'💻',title:'硅谷传奇',text:'你用技术改变了行业。虽然没有币安的传奇，但你的代码运行在数百万台服务器上。',rarity:'epic',gradient:['#6C5CE7','#2B7DE9'],quote:'代码是最后的公平'},
+academic:{tag:'RARE ENDING',emoji:'🎓',title:'学术泰斗',text:'你选择了象牙塔。论文引用过万，桃李满天下。你用知识改变了世界的方式，不同于创业者，但同样深远。',rarity:'rare',gradient:['#2B7DE9','#F0B90B'],quote:'真理不需要营销'},
+kol:{tag:'COMMON ENDING',emoji:'📱',title:'自媒体大V',text:'你把经历变成了内容，把洞察变成了流量。百万粉丝，十万加的文章，你成了行业的声音。',rarity:'common',gradient:['#E17055','#FDCB6E'],quote:'发声，就是权力'},
+industrialist:{tag:'COMMON ENDING',emoji:'🏭',title:'实业家',text:'你没有做交易所，但你在传统行业里建立了一个帝国。工厂、供应链、员工——这些实实在在的东西，比比特币更让你安心。',rarity:'common',gradient:['#00B894','#0ECB81'],quote:'脚踏实地的力量'},
+wanderer:{tag:'RARE ENDING',emoji:'🌊',title:'浪迹天涯',text:'你放弃了所有的束缚——公司、城市、身份。你背包走遍世界，每到一个地方就写一段代码，换一张机票。',rarity:'rare',gradient:['#00CEC9','#6C5CE7'],quote:'自由是最大的资产'},
+hometown:{tag:'COMMON ENDING',emoji:'🏔️',title:'故土安心',text:'你回到了连云港。海风还是那么咸湿。你在本地做了一点小生意，偶尔给年轻人讲讲你的故事。',rarity:'common',gradient:['#00B894','#FDCB6E'],quote:'根在哪里，人就在哪里'},
+shanghai_tycoon:{tag:'RARE ENDING',emoji:'🏙️',title:'弄堂大亨',text:'你在上海这座城市里活出了自己的传奇——从弄堂少年到互联网大佬，你是这座城市的儿子。',rarity:'rare',gradient:['#E17055','#D63031'],quote:'上海不相信眼泪'},
+mtgox:{tag:'RARE ENDING',emoji:'💣',title:'Mt.Gox殉难者',text:'你接手了一艘正在沉没的船。当海水涌入时，所有人都在找谁该负责。东京拘留所的墙壁是灰色的。',rarity:'rare',gradient:['#2D3436','#D63031'],quote:'有些船，注定要沉'},
+wildweed:{tag:'COMMON ENDING',emoji:'🌿',title:'野草人生',text:'你像野草一样，哪里都能活，哪里都扎得下根。你没有大富大贵，但你活着——顽强地、不屈地活着。这种生命力，比任何财富都珍贵。',rarity:'common',gradient:['#00B894','#55A630'],quote:'野火烧不尽，春风吹又生'}
+};/* ====== Pixel Art Engine ====== */
+const PX_W=128,PX_H=72;
+const PX_PALETTES={
+  gold:['#0B0E11','#1A1510','#2D1F0A','#4A3510','#6B4E15','#8B6914','#B8860B','#D4A50A','#F0B90B','#F8D12F','#FFF4B8'],
+  cold:['#0B0E11','#0D1520','#162535','#1E3550','#2B4A70','#3A6090','#5080B0','#70A0D0','#90C0E8','#B0DDFF','#E0F0FF'],
+  red:['#0B0E11','#1A0D0D','#2D1210','#4A1A15','#6B2520','#8B3530','#B04040','#D05050','#F06060','#FF8888','#FFBBBB'],
+  green:['#0B0E11','#0A1A10','#0D2D15','#154A20','#206B30','#308B40','#40B050','#50D060','#60F070','#80FF88','#BBFFBB'],
+  blue:['#0B0E11','#0D0D1A','#12102D','#1A154A','#25206B','#35308B','#4040B0','#5050D0','#6060F0','#8080FF','#BBBBFF'],
+  pink:['#0B0E11','#1A0D15','#2D1020','#4A1530','#6B2045','#8B3060','#B04080','#D050A0','#F060C0','#FF80DD','#FFBBEE'],
+  dark:['#0B0E11','#0D0F14','#141820','#1C2028','#242830','#2C3038','#343C48','#3C4858','#445468','#4C6078','#546C88'],
+  fire:['#0B0E11','#1A0D00','#2D1200','#4A1A00','#6B2500','#8B3500','#B04A00','#D06000','#F08000','#FFA030','#FFCC66'],
+  sea:['#0B0E11','#0A1520','#0D2030','#103040','#154050','#1A5060','#206070','#257080','#308090','#40A0B0','#60C0D0'],
+  earth:['#0B0E11','#1A1510','#2D2010','#3A2A15','#4A3518','#5A4020','#6A5030','#7A6040','#8A7050','#9A8060','#B09870']
+};
+const SCENE_THEMES={
+phase0_1:{p:'sea',s:'harbor'},phase0_1b:{p:'pink',s:'sunset'},phase0_2:{p:'cold',s:'snow'},
+phase1_1:{p:'green',s:'terminal'},phase1_1b:{p:'fire',s:'generic'},phase1_2:{p:'blue',s:'generic'},phase1_2b:{p:'gold',s:'generic'},phase1_3:{p:'earth',s:'road'},
+phase2_1:{p:'gold',s:'skyscraper'},phase2_1b:{p:'pink',s:'sunset'},phase2_2:{p:'red',s:'casino'},phase2_2b:{p:'dark',s:'generic'},phase2_3:{p:'red',s:'crash'},
+phase3_1:{p:'gold',s:'bitcoin'},phase3_2:{p:'red',s:'crash'},phase3_3:{p:'blue',s:'generic'},
+phase4_1:{p:'fire',s:'server'},phase4_2:{p:'blue',s:'generic'},phase4_3:{p:'fire',s:'launch'},
+phase5_1:{p:'red',s:'crash'},phase5_2:{p:'gold',s:'globe'},phase5_3:{p:'dark',s:'generic'},
+phase6_1:{p:'red',s:'court'},phase6_2:{p:'dark',s:'prison'},phase6_3:{p:'gold',s:'sunrise'},
+china_1:{p:'earth',s:'harbor'},china_2:{p:'green',s:'terminal'},china_3:{p:'earth',s:'road'},china_4:{p:'gold',s:'bitcoin'},china_5:{p:'earth',s:'road'},
+bloomberg_1:{p:'gold',s:'skyscraper'},bloomberg_2:{p:'red',s:'crash'},bloomberg_3:{p:'blue',s:'generic'},bloomberg_4:{p:'gold',s:'sunset'},bloomberg_5:{p:'dark',s:'generic'},
+mtgox_1:{p:'red',s:'server'},mtgox_2:{p:'red',s:'crash'},mtgox_3:{p:'dark',s:'generic'},mtgox_4:{p:'earth',s:'road'},mtgox_5:{p:'blue',s:'sunrise'},
+shanghai_1:{p:'fire',s:'harbor'},shanghai_2:{p:'fire',s:'skyscraper'},shanghai_3:{p:'gold',s:'terminal'},shanghai_4:{p:'gold',s:'sunset'},shanghai_5:{p:'earth',s:'road'},
+event_mother:{p:'pink',s:'sunset'},event_covid:{p:'green',s:'generic'},event_betrayal:{p:'dark',s:'generic'},event_windfall:{p:'gold',s:'bitcoin'},event_911:{p:'red',s:'crash'},event_2008:{p:'red',s:'crash'},
+event_season:{p:'cold',s:'snow'},event_birthday:{p:'pink',s:'sunset'},event_health:{p:'dark',s:'generic'},event_reunion:{p:'gold',s:'skyscraper'},event_abroad:{p:'sea',s:'harbor'},event_lost:{p:'red',s:'generic'},event_help:{p:'earth',s:'road'},event_call:{p:'blue',s:'terminal'},event_visitor:{p:'earth',s:'generic'},
+china_3b:{p:'earth',s:'road'},china_3c:{p:'fire',s:'skyscraper'},china_3d:{p:'gold',s:'sunset'},
+bloomberg_2b:{p:'gold',s:'skyscraper'},bloomberg_2c:{p:'red',s:'crash'},bloomberg_3b:{p:'blue',s:'generic'},
+mtgox_2b:{p:'fire',s:'skyscraper'},mtgox_3b:{p:'earth',s:'road'},
+shanghai_2b:{p:'earth',s:'harbor'},shanghai_2c:{p:'red',s:'skyscraper'},shanghai_3b:{p:'gold',s:'terminal'}
+};
+function renderPixelArt(sceneId){
+  const th=SCENE_THEMES[sceneId];if(!th)return null;
+  const wrap=document.createElement('div');wrap.className='pixel-canvas-wrap';
+  const canvas=document.createElement('canvas');canvas.width=PX_W;canvas.height=PX_H;
+  wrap.appendChild(canvas);
+  wrap.appendChild(Object.assign(document.createElement('div'),{className:'pixel-scanline'}));
+  wrap.appendChild(Object.assign(document.createElement('div'),{className:'pixel-vignette'}));
+  wrap.appendChild(Object.assign(document.createElement('div'),{className:'pixel-glow'}));
+  const ctx=canvas.getContext('2d');const pal=PX_PALETTES[th.p]||PX_PALETTES.gold;
+  let seed=0;for(let i=0;i<sceneId.length;i++)seed=(seed*31+sceneId.charCodeAt(i))&0xFFFF;
+  function rng(){seed=(seed*16807+0)%2147483647;return(seed&0x7FFFFFFF)/2147483647}
+  const W=PX_W,H=PX_H;let tick=0;
+  const pts=[];for(let i=0;i<25;i++)pts.push({x:rng()*W,y:rng()*H,vx:(rng()-.5)*.3,vy:rng()*.4+.1,life:rng()*50,ml:30+rng()*40,sz:rng()>.6?1:0});
+  function c(i){return pal[Math.max(1,Math.min(i,pal.length-1))]}
+  function drawHarbor(t){for(let y=0;y<H*.55;y++){const g=1-Math.abs(y-H*.55)/(H*.55);ctx.fillStyle=c(Math.floor(g*3)+1);ctx.fillRect(0,y,W,1)}for(let y=Math.floor(H*.55);y<H;y++){const d=(y-H*.55)/(H*.45);ctx.fillStyle=c(Math.floor(d*4)+1);ctx.fillRect(0,y,W,1)}const bx=20+Math.sin(t*.01)*5,by=Math.floor(H*.5);ctx.fillStyle=c(7);ctx.fillRect(bx,by,16,2);ctx.fillRect(bx+4,by-4,8,4);ctx.fillStyle=c(9);ctx.fillRect(bx+7,by-10,1,7);ctx.fillStyle=c(3);for(let x=50;x<90;x+=4)ctx.fillRect(x,H*.53,2,4)}
+  function drawSunset(t){for(let y=0;y<H;y++){const r=y/H;const idx=r<.3?9:r<.5?7:r<.65?5:r<.8?3:1;ctx.fillStyle=c(idx);ctx.fillRect(0,y,W,1)}const sy=H*.35+Math.sin(t*.005)*2;ctx.fillStyle='#F8D12F';for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){if(dx*dx+dy*dy<=25)ctx.fillRect(W/2+dx,sy+dy,1,1)}}
+  function drawSnow(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x+=3){if(rng()>.6){ctx.fillStyle=c(Math.floor(rng()*4)+1);ctx.fillRect(x,y,1,1)}}for(let i=0;i<20;i++){const sx=(rng()*W+t*.5+i*13)%W,sy=(rng()*H+t*.3+i*7)%H;ctx.fillStyle=c(8);ctx.fillRect(Math.floor(sx),Math.floor(sy),1,1)}ctx.fillStyle=c(4);ctx.fillRect(20,40,20,15);ctx.fillStyle=c(7);ctx.fillRect(25,30,10,12);ctx.fillStyle=c(9);ctx.fillRect(28,48,4,7)}
+  function drawTerminal(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);ctx.fillStyle=c(5);ctx.fillRect(4,4,W-8,H-8);ctx.fillStyle='#001A00';ctx.fillRect(5,5,W-10,H-10);ctx.fillStyle='#00FF41';const ls=['> hello world','> compiling...','> BUILD OK','> $ ','> ready.'];ls.forEach((l,i)=>{ctx.fillStyle=i===ls.length-1&&t%60<30?'#00FF41':'#00CC33';for(let x=0;x<l.length&&x<W-12;x++)ctx.fillRect(8+x,8+i*2,1,1)})}
+  function drawBitcoin(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);const cx=W/2,cy=H*0.4;ctx.fillStyle=c(7);for(let dy=-8;dy<=8;dy++)for(let dx=-5;dx<=5;dx++){if(dx<-3||(dx>2&&Math.abs(dy)<4)||(dx>-1&&dx<2&&dy<0)||(dx>-1&&dx<1&&dy>0)||dy<-6||dy>6||(dx>2&&dy>-4&&dy<0))ctx.fillRect(cx+dx,cy+dy,1,1)}ctx.fillStyle=c(5);for(let x=10;x<90;x++){const y=55+Math.sin(t*.02+x*.08)*8-Math.sin(t*.01+x*.03)*5;ctx.fillRect(x,Math.floor(y),1,1)}ctx.fillStyle=c(9);const ax=75+Math.sin(t*.03)*3;for(let i=0;i<4;i++)ctx.fillRect(ax+i,50-i,1,1)}
+  function drawCrash(t){for(let y=0;y<H;y++){const r=y/H;ctx.fillStyle=c(Math.floor(r*3)+1);ctx.fillRect(0,y,W,1)}for(let x=10;x<110;x+=6){const base=20+Math.sin(x*.5+t*.01)*15;const fall=Math.max(5,(t*.3+x)%40);ctx.fillStyle=c(7);ctx.fillRect(x,base,2,fall);ctx.fillStyle=c(9);ctx.fillRect(x,base+fall-1,2,2)}if(t%120<10){ctx.fillStyle='rgba(246,70,93,0.15)';ctx.fillRect(0,0,W,H)}}
+  function drawLaunch(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);for(let i=0;i<15;i++){const sx=(i*37+7)%W,sy=(i*23+3)%(H/2);ctx.fillStyle=c(6+Math.floor(Math.sin(t*.05+i)*2));ctx.fillRect(sx,sy,1,1)}const ry=H-10-((t*.3)%H),rx=W/2;ctx.fillStyle=c(9);ctx.fillRect(rx,ry,2,4);ctx.fillRect(rx-1,ry+4,4,1);ctx.fillStyle=c(8);ctx.fillRect(rx,ry+5,2,2+Math.sin(t*.1)*2);ctx.fillStyle=c(7);ctx.fillRect(rx-1,ry+6,4,2);for(let i=0;i<8;i++){ctx.fillStyle=c(4+Math.floor(Math.sin(t*.08+i)*2));ctx.fillRect(rx+Math.sin(t*.1+i)*3-1,ry+8+i*2,1,1)}}
+  function drawGlobe(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);const cx2=W/2,cy2=H/2,r=15;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy<=r*r){const lat=Math.asin(dy/r)*3;const lon=Math.atan2(dx,r)+t*.01;const isL=Math.sin(lat*2+lon)*.5+Math.cos(lat*3)*.3>.1;ctx.fillStyle=isL?c(7):c(3);ctx.fillRect(cx2+dx,cy2+dy,1,1)}}for(let i=0;i<5;i++){const a1=t*.02+i*1.2;ctx.fillStyle=c(9);ctx.fillRect(cx2+Math.cos(a1)*r*.8,cy2+Math.sin(a1)*r*.6,2,2)}}
+  function drawPrison(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);for(let y=0;y<H;y++){ctx.fillStyle=c(Math.floor(y/H*3)+1);ctx.fillRect(0,y,W,1)}for(let x=20;x<W;x+=8){ctx.fillStyle=c(7);ctx.fillRect(x,0,2,H)}const lx=60+Math.sin(t*.005)*5;ctx.fillStyle='rgba(240,185,11,0.05)';for(let dy=-20;dy<20;dy++)for(let dx=-3;dx<=3;dx++)ctx.fillRect(lx+dx,H/2+dy,1,1);ctx.fillStyle=c(4);for(let dy=-5;dy<=5;dy++)for(let dx=-2;dx<=2;dx++){if(dx*dx+dy*dy<=6||dy>0&&Math.abs(dx)<=1)ctx.fillRect(35+dx,H*.6+dy,1,1)}}
+  function drawSunrise(t){for(let y=0;y<H;y++){const r=y/H;ctx.fillStyle=r<.5?c(Math.floor((1-r)*4)+1):c(Math.floor(r*4)+5);ctx.fillRect(0,y,W,1)}const sunY=H*.55-t*.005%20;ctx.fillStyle=c(9);for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){if(dx*dx+dy*dy<=25)ctx.fillRect(W/2+dx,sunY+dy,1,1)}ctx.fillStyle=c(7);for(let a=0;a<Math.PI*2;a+=.3){const rx2=W/2+Math.cos(a+t*.01)*(15+Math.sin(t*.02)*5);const ry2=sunY+Math.sin(a+t*.01)*(8+Math.sin(t*.02)*3);ctx.fillRect(Math.floor(rx2),Math.floor(ry2),1,1)}}
+  function drawSkyscraper(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);for(let y=0;y<H;y++){const r=y/H;ctx.fillStyle=r<.6?c(Math.floor(r*2)+5):c(1);ctx.fillRect(0,y,W,1)}for(let b=0;b<3;b++){const bx=15+b*40,bw=20+Math.floor(rng()*10),bh=25+Math.floor(rng()*15);ctx.fillStyle=c(3);ctx.fillRect(bx,H-bh,bw,bh);for(let wy=H-bh+2;wy<H-2;wy+=3)for(let wx=bx+2;wx<bx+bw-2;wx+=3){ctx.fillStyle=t%100<50||rng()>.5?c(8):c(2);ctx.fillRect(wx,wy,1,1)}}}
+  function drawCasino(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);for(let y=0;y<H*.6;y++){ctx.fillStyle=c(Math.floor(y/H*3)+4);ctx.fillRect(0,y,W,1)}const cx3=W/2,cy3=H*.35,r2=10;ctx.fillStyle=c(8);for(let dy=-r2;dy<=r2;dy++)for(let dx=-r2;dx<=r2;dx++){if(dx*dx+dy*dy<=r2*r2)ctx.fillRect(cx3+dx,cy3+dy,1,1)}ctx.fillStyle=c(6);ctx.fillRect(cx3-2,cy3-2,5,5);ctx.fillStyle=c(9);ctx.fillRect(cx3-1,cy3-1,3,3)}
+  function drawCourt(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);for(let y=0;y<H;y++){ctx.fillStyle=c(Math.floor(y/H*2)+1);ctx.fillRect(0,y,W,1)}ctx.fillStyle=c(6);ctx.fillRect(W*.2,H*.1,W*.6,H*.8);ctx.fillStyle=c(4);ctx.fillRect(W*.2,H*.1,W*.6,3);for(let x=W*.25;x<W*.75;x+=8){ctx.fillStyle=c(8);ctx.fillRect(x,H*.3,2,H*.4)}ctx.fillStyle=c(9);ctx.fillRect(W*.45,H*.5,W*.1,H*.2)}
+  function drawServer(t){ctx.fillStyle='#0B0E11';ctx.fillRect(0,0,W,H);for(let sy=5;sy<H-5;sy+=8){ctx.fillStyle=c(4);ctx.fillRect(10,sy,W-20,6);for(let lx=15;lx<W-15;lx+=6){ctx.fillStyle=t%40<20&&lx%12<6?'#F6465D':c(7);ctx.fillRect(lx,sy+1,2,2)}ctx.fillStyle=c(2);ctx.fillRect(W-15,sy+2,4,2)}}
+  function drawGeneric(t){for(let y=0;y<H;y++){const r=y/H;ctx.fillStyle=c(Math.floor(r*(pal.length-2))+1);ctx.fillRect(0,y,W,1)}const hash=sceneId.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0);const cx4=W/2+Math.sin(t*.01+hash)*8,cy4=H/2+Math.cos(t*.008+hash)*5;const sz=8+hash%8;ctx.fillStyle=c(6);for(let dy=-sz;dy<=sz;dy++)for(let dx=-sz;dx<=sz;dx++){if(Math.abs(dx)+Math.abs(dy)<=sz)ctx.fillRect(cx4+dx,cy4+dy,1,1)}ctx.fillStyle=c(8);for(let dy=-sz/2;dy<=sz/2;dy++)for(let dx=-sz/2;dx<=sz/2;dx++){if(dx*dx+dy*dy<=sz*sz/4)ctx.fillRect(cx4+dx,cy4+dy,1,1)}}
+  function drawPts(t){pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life++;if(p.life>p.ml||p.y>H||p.x<0||p.x>W){p.x=rng()*W;p.y=-2;p.life=0;p.vy=rng()*.4+.1}const a=Math.min(1,1-p.life/p.ml);ctx.fillStyle=a>.5?c(9):c(6);ctx.fillRect(Math.floor(p.x),Math.floor(p.y),p.sz+1,p.sz+1)})}
+  function draw(){tick++;ctx.clearRect(0,0,W,H);const s=th.s;if(s==='harbor')drawHarbor(tick);else if(s==='sunset')drawSunset(tick);else if(s==='snow')drawSnow(tick);else if(s==='terminal')drawTerminal(tick);else if(s==='bitcoin')drawBitcoin(tick);else if(s==='crash')drawCrash(tick);else if(s==='launch')drawLaunch(tick);else if(s==='globe')drawGlobe(tick);else if(s==='prison')drawPrison(tick);else if(s==='sunrise')drawSunrise(tick);else if(s==='skyscraper')drawSkyscraper(tick);else if(s==='casino')drawCasino(tick);else if(s==='court')drawCourt(tick);else if(s==='server')drawServer(tick);else drawGeneric(tick);drawPts(tick);if(tick%300<3){ctx.fillStyle='rgba(255,255,255,0.03)';ctx.fillRect(0,0,W,H)}wrap._animId=requestAnimationFrame(draw)}
+  draw();return wrap;
+}
+function stopPixelArt(wrap){if(wrap&&wrap._animId)cancelAnimationFrame(wrap._animId)}
+
+/* ====== DOM & Engine ====== */
+const $=sel=>document.querySelector(sel);
+const screens={title:$('#screen-title'),chapter:$('#screen-chapter'),story:$('#screen-story'),ending:$('#screen-ending')};
+function showScreen(n){Object.values(screens).forEach(s=>s.classList.remove('active'));screens[n].classList.add('active')}
+function initTitleCanvas(){const c=$('#title-canvas'),ctx=c.getContext('2d');let w,h,pts=[],kl=[];
+function resize(){w=c.width=c.offsetWidth;h=c.height=c.offsetHeight;pts=[];const n=Math.min(80,Math.floor(w*h/12000));for(let i=0;i<n;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:-Math.random()*.4-.1,r:Math.random()*1.5+.5,a:Math.random()*.5+.2});kl=[];for(let i=0;i<60;i++){const b=h*.6,v=Math.sin(i*.15)*40+Math.sin(i*.07)*60;kl.push({x:(w/60)*i,y:b+v+(Math.random()-.5)*20})}}
+let t=0;function draw(){ctx.clearRect(0,0,w,h);t++;if(kl.length>1){ctx.beginPath();ctx.strokeStyle='rgba(240,185,11,0.06)';ctx.lineWidth=1.5;ctx.moveTo(kl[0].x,kl[0].y);for(let i=1;i<kl.length;i++)ctx.lineTo(kl[i].x,kl[i].y+Math.sin(t*.005+i*.2)*3);ctx.stroke()}pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.y<-10){p.y=h+10;p.x=Math.random()*w}if(p.x<-10)p.x=w+10;if(p.x>w+10)p.x=-10;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(240,185,11,${p.a})`;ctx.fill()});requestAnimationFrame(draw)}
+window.addEventListener('resize',resize);resize();draw()}
+function typeWriter(el,txt,spd=60){return new Promise(r=>{let i=0;el.textContent='';function tick(){if(i<txt.length){el.textContent+=txt[i];i++;setTimeout(tick,spd)}else r()}tick()})}
+function updateStats(delta,anim=true){STAT_KEYS.forEach(k=>{const old=S.stats[k];let nv=old+(delta[k]||0);nv=Math.max(0,Math.min(100,nv));S.stats[k]=nv;
+const tb=$(`#topbar-${k}`);tb.textContent=Math.round(nv);
+if(anim&&delta[k]){tb.classList.remove('up','down');void tb.offsetWidth;tb.classList.add(delta[k]>0?'up':'down');setTimeout(()=>tb.classList.remove('up','down'),1500);showFloat(k,delta[k])}
+const pl=$(`#panel-${k}`);pl.textContent=Math.round(nv);
+if(anim&&delta[k]){pl.classList.remove('flash-up','flash-down');void pl.offsetWidth;pl.classList.add(delta[k]>0?'flash-up':'flash-down');setTimeout(()=>pl.classList.remove('flash-up','flash-down'),1500)}
+$(`#bar-${k}`).style.width=`${nv}%`});updateTopbarCareer();updateTopbarRelationship()}
+function showFloat(k,d){const el=document.createElement('div');el.className=`float-effect ${d>0?'float-up':'float-down'}`;el.textContent=`${STAT_LABELS[k]} ${d>0?'+':''}${d}`;el.style.left=`${30+Math.random()*40}%`;el.style.top=`${30+Math.random()*30}%`;document.body.appendChild(el);setTimeout(()=>el.remove(),1600)}
+function showChapterTransition(ch){return new Promise(r=>{$('#chapter-number').textContent=ch.number;const te=$('#chapter-title'),pe=$('#chapter-period');te.textContent=ch.title;te.classList.remove('reveal');pe.textContent=ch.period;pe.classList.remove('reveal');showScreen('chapter');setTimeout(()=>te.classList.add('reveal'),100);setTimeout(()=>pe.classList.add('reveal'),300);setTimeout(r,2200)})}
+function findMainScene(sceneId){for(let ci=0;ci<MAIN_CHAPTERS.length;ci++){const ch=MAIN_CHAPTERS[ci];for(let si=0;si<ch.scenes.length;si++)if(ch.scenes[si].id===sceneId)return{chapter:ch,sceneIndex:si}}return null}
+function isDivergence(chId){return chId==='china_path'||chId==='bloomberg_path'||chId==='mtgox_path'||chId==='shanghai_path'}
+function checkLifeEvents(){for(const ev of LIFE_EVENTS){if(S.eventsTriggered[ev.id])continue;if(S.phase<ev.phaseMin||S.phase>ev.phaseMax)continue;if(S.currentPath!=='main'&&(ev.id==='event_mother'||ev.id==='event_covid'||ev.id==='event_betrayal'||ev.id==='event_windfall'))continue;if(ev.trigger(S))return ev}return null}
+
+/* ====== Show Story Scene ====== */
+function showStoryScene(chapter,sceneIdx){const allScenes=chapter.scenes;let scene=null,actualIdx=sceneIdx;
+for(let i=sceneIdx;i<allScenes.length;i++){const s=allScenes[i];if(!s.condition||s.condition(S.choiceMap)){scene=s;actualIdx=i;break}}
+if(!scene){proceedToNextChapter(chapter);return}
+S.scene=actualIdx;if(chapter.phase!==undefined&&typeof chapter.phase==='number')S.phase=chapter.phase;
+const st=$('#story-text'),ca=$('#choice-area');st.innerHTML='';ca.innerHTML='';
+$('#topbar-chapter').textContent=`${chapter.number} · ${chapter.title}`;showScreen('story');
+// Pixel art
+const prevPx=st.querySelector('.pixel-canvas-wrap');if(prevPx){stopPixelArt(prevPx);prevPx.remove()}
+const pxWrap=renderPixelArt(scene.id);if(pxWrap)st.appendChild(pxWrap);
+const nar=typeof scene.narrative==='function'?scene.narrative(S):scene.narrative;
+nar.forEach((p,i)=>{const el=document.createElement('p');el.className='story-paragraph';el.textContent=p;st.appendChild(el);setTimeout(()=>el.classList.add('reveal'),300+i*500)});
+if(scene.choice){const ch=typeof scene.choice==='function'?scene.choice(S):scene.choice;
+const delay=300+nar.length*500+400;
+setTimeout(()=>{const pr=document.createElement('div');pr.className='choice-prompt';pr.textContent=ch.prompt;ca.appendChild(pr);
+ch.options.forEach((opt,i)=>{const btn=document.createElement('button');btn.className=`choice-btn ${opt.btnClass||''}`;btn.innerHTML=`<div><span class="choice-label">OPTION ${opt.label}</span>${opt.text}<span class="choice-hint ${opt.hintClass||''}">${opt.hint}</span></div>`;btn.addEventListener('click',()=>handleChoice(chapter,actualIdx,i,opt));ca.appendChild(btn);setTimeout(()=>btn.classList.add('reveal'),100+i*150)})},delay)}}
+
+/* ====== Handle Choice (V4) ====== */
+function handleChoice(chapter,sceneIdx,optIdx,opt){const ca=$('#choice-area'),btns=ca.querySelectorAll('.choice-btn');
+btns.forEach((b,i)=>{if(i===optIdx)b.classList.add('selected');else b.classList.add('faded')});
+S.choices.push({chapter:chapter.id,scene:sceneIdx,option:optIdx});
+if(opt.flag)S.choiceMap[opt.flag]=opt.flagVal;
+if(opt.scoreEffect){S.aggressiveScore+=(opt.scoreEffect.aggressive||0);S.complianceScore+=(opt.scoreEffect.compliance||0);S.gamblingScore+=(opt.scoreEffect.gambling||0);S.familyScore+=(opt.scoreEffect.family||0);S.idealismScore+=(opt.scoreEffect.idealism||0)}
+updateStats(opt.effects||{},true);
+if(opt.relEffects){Object.keys(opt.relEffects).forEach(k=>updateRelationship(k,opt.relEffects[k]))}
+if(opt.careerEffect){setCareer(opt.careerEffect.path,opt.careerEffect.level)}
+if(opt.keyMoment){addKeyMoment(opt.keyMoment.phase,opt.keyMoment.title,opt.keyMoment.choice,opt.keyMoment.icon)}
+setTimeout(()=>{if(opt.returnToMain){handleReturnToMain(opt.returnTarget);return}
+if(opt.earlyExit){handleEarlyExit(opt.earlyExit);return}
+proceedToNextScene(chapter,sceneIdx)},1200)}
+
+function handleEarlyExit(type){S.currentPath=type;S.pathOrigin=type;const paths={china:CHINA_PATH,bloomberg:BLOOMBERG_PATH,mtgox:MTGOX_PATH,shanghai:SHANGHAI_PATH};if(paths[type])startDivergencePath(paths[type])}
+function handleReturnToMain(targetId){S.currentPath='main';const target=findMainScene(targetId);if(target){S.phase=target.chapter.phase;showChapterTransition(target.chapter).then(()=>showStoryScene(target.chapter,target.sceneIndex))}else showEnding()}
+async function startDivergencePath(pathData){await showChapterTransition(pathData);showStoryScene(pathData,0)}
+function proceedToNextScene(chapter,sceneIdx){
+if(S.currentPath==='main'){
+const ev=checkLifeEvents();if(ev){S.eventsTriggered[ev.id]=true;showLifeEvent(ev,chapter,sceneIdx+1);return}
+const ma=checkMicroArcs();if(ma){startMicroArc(ma,chapter,sceneIdx+1);return}
+const re=checkRandomEncounter(chapter.phase);if(re){S.eventsTriggered[re.id]=true;showRandomEncounter(re,chapter,sceneIdx+1);return}
+const ds=maybeShowDailySlice(chapter.phase);if(ds){showDailySlice(ds,chapter,sceneIdx+1);return}}
+const nextIdx=sceneIdx+1;let hasNext=false;
+for(let i=nextIdx;i<chapter.scenes.length;i++){const s=chapter.scenes[i];if(!s.condition||s.condition(S.choiceMap)){hasNext=true;break}}
+if(hasNext)showStoryScene(chapter,nextIdx);else proceedToNextChapter(chapter)}
+function maybeShowDailySlice(phase){if(!DAILY_SLICES||!DAILY_SLICES[phase])return null;const pool=DAILY_SLICES[phase];if(Math.random()>0.4)return null;const idx=Math.floor(Math.random()*pool.length);return pool[idx]}
+function checkMicroArcs(){if(!MICRO_ARCS)return null;for(const ma of MICRO_ARCS){if(S.microArcsTriggered&&S.microArcsTriggered[ma.id])continue;if(S.phase>=ma.phaseMin&&S.phase<=ma.phaseMax&&ma.trigger(S))return ma}return null}
+function checkRandomEncounter(phase){if(!RANDOM_ENCOUNTERS)return null;const candidates=RANDOM_ENCOUNTERS.filter(re=>phase>=re.phaseMin&&phase<=re.phaseMax&&!S.eventsTriggered[re.id]&&(!re.trigger||re.trigger(S)));if(!candidates.length)return null;return candidates[Math.floor(Math.random()*Math.min(candidates.length,3))]}
+function showDailySlice(slice,nextChapter,nextSceneIdx){const st=$('#story-text'),ca=$('#choice-area');st.innerHTML='';ca.innerHTML='';S._resume={chapter:nextChapter,sceneIdx:nextSceneIdx};const nar=slice.narrative;nar.forEach((p,i)=>{const el=document.createElement('p');el.className='story-paragraph';el.textContent=p;st.appendChild(el);setTimeout(()=>el.classList.add('reveal'),200+i*400)});if(slice.choice){const delay=200+nar.length*400+300;setTimeout(()=>{const pr=document.createElement('div');pr.className='choice-prompt';pr.textContent=slice.choice.prompt;ca.appendChild(pr);slice.choice.options.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='choice-btn';btn.innerHTML='<div><span class="choice-label">'+opt.label+'</span>'+opt.text+'</div>';btn.addEventListener('click',()=>{if(opt.effects)updateStats(opt.effects,true);if(opt.relEffects)Object.keys(opt.relEffects).forEach(k=>updateRelationship(k,opt.relEffects[k]));if(opt.scoreEffect){S.aggressiveScore+=(opt.scoreEffect.aggressive||0);S.complianceScore+=(opt.scoreEffect.compliance||0);S.gamblingScore+=(opt.scoreEffect.gambling||0);S.familyScore+=(opt.scoreEffect.family||0);S.idealismScore+=(opt.scoreEffect.idealism||0)};const ca2=$('#choice-area');ca2.querySelectorAll('.choice-btn').forEach((b,j)=>{if(j===i)b.classList.add('selected');else b.classList.add('faded')});setTimeout(()=>resumeFromSlice(),1000)});ca.appendChild(btn);setTimeout(()=>btn.classList.add('reveal'),100+i*120)})},delay)}else{setTimeout(()=>resumeFromSlice(),200+nar.length*400+600)}}
+function resumeFromSlice(){if(!S._resume)return;const r=S._resume;S._resume=null;proceedToNextScene(r.chapter,r.sceneIdx)}
+function showRandomEncounter(ev,nextChapter,nextSceneIdx){showLifeEvent(ev,nextChapter,nextSceneIdx)}
+function startMicroArc(ma,nextChapter,nextSceneIdx){if(!S.microArcsTriggered)S.microArcsTriggered={};S.microArcsTriggered[ma.id]=true;S._resume={chapter:nextChapter,sceneIdx:nextSceneIdx};S._microArc={arc:ma,step:0};showMicroArcScene()}
+function showMicroArcScene(){const ma=S._microArc.arc,step=S._microArc.step;if(step>=ma.scenes.length){const r=S._resume;S._resume=null;S._microArc=null;proceedToNextScene(r.chapter,r.sceneIdx);return}const scene=ma.scenes[step];const st=$('#story-text'),ca=$('#choice-area');st.innerHTML='';ca.innerHTML='';$('#topbar-chapter').textContent='MOMENT';const nar=typeof scene.narrative==='function'?scene.narrative(S):scene.narrative;nar.forEach((p,i)=>{const el=document.createElement('p');el.className='story-paragraph';el.textContent=p;st.appendChild(el);setTimeout(()=>el.classList.add('reveal'),200+i*400)});if(scene.choice){const delay=200+nar.length*400+300;setTimeout(()=>{const pr=document.createElement('div');pr.className='choice-prompt';pr.textContent=scene.choice.prompt;ca.appendChild(pr);scene.choice.options.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='choice-btn';btn.innerHTML='<div><span class="choice-label">'+opt.label+'</span>'+opt.text+'</div>';btn.addEventListener('click',()=>{if(opt.effects)updateStats(opt.effects,true);if(opt.relEffects)Object.keys(opt.relEffects).forEach(k=>updateRelationship(k,opt.relEffects[k]));if(opt.scoreEffect){S.aggressiveScore+=(opt.scoreEffect.aggressive||0);S.complianceScore+=(opt.scoreEffect.compliance||0);S.gamblingScore+=(opt.scoreEffect.gambling||0);S.familyScore+=(opt.scoreEffect.family||0);S.idealismScore+=(opt.scoreEffect.idealism||0)};const ca2=$('#choice-area');ca2.querySelectorAll('.choice-btn').forEach((b,j)=>{if(j===i)b.classList.add('selected');else b.classList.add('faded')});setTimeout(()=>{S._microArc.step++;showMicroArcScene()},1000)});ca.appendChild(btn);setTimeout(()=>btn.classList.add('reveal'),100+i*120)})},delay)}else{setTimeout(()=>{S._microArc.step++;showMicroArcScene()},200+nar.length*400+600)}}
+
+function showLifeEvent(ev,nextChapter,nextSceneIdx){const st=$('#story-text'),ca=$('#choice-area');st.innerHTML='';ca.innerHTML='';
+$('#topbar-chapter').textContent='LIFE EVENT';
+// Pixel art for life events
+const prevPx=st.querySelector('.pixel-canvas-wrap');if(prevPx){stopPixelArt(prevPx);prevPx.remove()}
+const pxWrap=renderPixelArt(ev.id);if(pxWrap)st.appendChild(pxWrap);
+const banner=document.createElement('div');banner.className='life-banner';banner.textContent='LIFE EVENT';st.appendChild(banner);
+ev.narrative.forEach((p,i)=>{const el=document.createElement('p');el.className='story-paragraph';el.textContent=p;st.appendChild(el);setTimeout(()=>el.classList.add('reveal'),300+i*500)});
+const delay=300+ev.narrative.length*500+400;
+setTimeout(()=>{const pr=document.createElement('div');pr.className='choice-prompt';pr.textContent=ev.choice.prompt;ca.appendChild(pr);
+ev.choice.options.forEach((opt,i)=>{const btn=document.createElement('button');btn.className=`choice-btn ${opt.btnClass||''}`;btn.innerHTML=`<div><span class="choice-label">OPTION ${opt.label}</span>${opt.text}<span class="choice-hint ${opt.hintClass||''}">${opt.hint}</span></div>`;btn.addEventListener('click',()=>{
+if(opt.scoreEffect){S.aggressiveScore+=(opt.scoreEffect.aggressive||0);S.complianceScore+=(opt.scoreEffect.compliance||0);S.gamblingScore+=(opt.scoreEffect.gambling||0);S.familyScore+=(opt.scoreEffect.family||0);S.idealismScore+=(opt.scoreEffect.idealism||0)}
+updateStats(opt.effects||{},true);
+if(opt.relEffects)Object.keys(opt.relEffects).forEach(k=>updateRelationship(k,opt.relEffects[k]));
+if(opt.careerEffect)setCareer(opt.careerEffect.path,opt.careerEffect.level);
+const ca2=$('#choice-area');ca2.querySelectorAll('.choice-btn').forEach((b,j)=>{if(j===i)b.classList.add('selected');else b.classList.add('faded')});
+setTimeout(()=>{let hasNext=false;for(let i=nextSceneIdx;i<nextChapter.scenes.length;i++){const s=nextChapter.scenes[i];if(!s.condition||s.condition(S.choiceMap)){hasNext=true;break}}
+if(hasNext)showStoryScene(nextChapter,nextSceneIdx);else proceedToNextChapter(nextChapter)},1200)});ca.appendChild(btn);setTimeout(()=>btn.classList.add('reveal'),100+i*150)})},delay)}
+
+function proceedToNextChapter(ch){if(isDivergence(ch.id)){showEnding();return}
+const ci=MAIN_CHAPTERS.indexOf(ch);if(ci<MAIN_CHAPTERS.length-1)startChapter(ci+1);else showEnding()}
+async function startChapter(idx){S.chapter=idx;S.scene=0;const ch=MAIN_CHAPTERS[idx];S.phase=ch.phase;await showChapterTransition(ch);showStoryScene(ch,0)}
+
+/* ====== Calculate Ending (V4) ====== */
+function calculateEnding(){const cm=S.choiceMap,st=S.stats,rel=S.relationships,car=S.career;
+// 1. CZ Easter Egg
+const isCZ=cm.prologue_dest==='canada'&&cm.prologue_code==='persist'&&(cm.ch1_career==='side'||cm.ch1_career==='quit')&&cm.ch2_btc==='allin'&&cm.ch2_hold==='diamond'&&cm.ch3_mtgox==='reject'&&cm.ch4_launch==='ico'&&cm.ch4_crisis==='compensate'&&cm.epilogue_trial==='plead';
+if(isCZ)return'fate_child';
+// 2. Divergence paths
+if(S.currentPath==='china'||S.pathOrigin==='china'){const ce=cm.china_end;if(ce==='family'||ce==='simple')return'hometown';if(ce==='education')return'tech_idealist';if(ce==='video'||ce==='crypto_more')return'kol';if(ce==='overseas'||ce==='overseas_mine'||ce==='overseas_wallet')return st.compliance>40?'redemption':'diamond';if(ce==='pivot')return'industrialist';return'hometown'}
+if(S.currentPath==='bloomberg'||S.pathOrigin==='bloomberg'){const bf=cm.bl_feel;if(bf==='relief')return'wallstreet';if(bf==='regret')return S.idealismScore>4?'silicon_valley':'lonely';return'wallstreet'}
+if(S.currentPath==='mtgox'||S.pathOrigin==='mtgox'){const mf=cm.mg_final;if(mf==='recovered')return'redemption';return'mtgox'}
+if(S.currentPath==='shanghai'||S.pathOrigin==='shanghai'){const se=cm.sh_end;if(se==='overseas_mine'||se==='overseas_wallet')return st.compliance>40?'redemption':'diamond';if(se==='video')return'shanghai_tycoon';if(se==='steady'||se==='pool'||se==='pivot'||se==='back_mobile')return'wildweed';if(se==='simple'||se==='quit')return'hometown';return'shanghai_tycoon'}
+// 3. Gambling
+if(S.gamblingScore>=6)return'gambler';
+// 4. Relationship endings
+if(rel.xiaoyu.score>=80)return'love_together';
+if(rel.ajie.score>=80)return'best_friend';
+const allLow=REL_KEYS.every(k=>rel[k].score<20);
+if(allLow)return'lonely';
+// 5. Career endings
+if(car.current==='finance'&&car.level>=3)return'wallstreet';
+if(car.current==='tech'&&car.level>=3)return'silicon_valley';
+if(car.current==='academic'&&car.level>=3)return'academic';
+if(car.current==='creative'&&car.level>=2)return'kol';
+if(car.current==='business'&&car.level>=2)return'industrialist';
+if(car.current==='crypto'&&car.level>=3)return'diamond';
+// 6. Stat-based endings
+if(S.aggressiveScore>=20&&st.asset>=65)return'diamond';
+if(S.complianceScore>=14&&S.aggressiveScore<=8)return'steady';
+if(st.asset<25&&st.reputation<15)return'zero';
+if(S.complianceScore>=16&&S.idealismScore>=8)return'tech_idealist';
+if(st.family>=70&&S.familyScore>=6)return'family_happy';
+if(st.compliance<20&&st.resilience<25)return'dark_undercurrent';
+if(S.complianceScore>=14)return'redemption';
+if(S.idealismScore>S.aggressiveScore)return'tech_idealist';
+if(st.family>60)return'family_happy';
+// 7. Default
+return'wildweed'}
+
+/* ====== Show Ending (V4) ====== */
+function showEnding(){const ek=calculateEnding(),e=ENDINGS[ek]||ENDINGS.wildweed;
+$('#ending-tag').textContent=e.tag;$('#ending-emoji').textContent=e.emoji;$('#ending-title').textContent=e.title;$('#ending-text').textContent=e.text;
+const rarityEl=$('#ending-rarity');rarityEl.textContent=e.rarity.toUpperCase();rarityEl.className='ending-rarity rarity-'+e.rarity;
+const relsEl=$('#ending-relationships');relsEl.innerHTML='';
+REL_KEYS.forEach(k=>{const r=S.relationships[k];if(r.score>30){const item=document.createElement('div');item.className='ending-rel-item';item.innerHTML=r.icon+' '+r.name+' <span style="color:var(--c-t3)">'+r.score+'</span>';relsEl.appendChild(item)}});
+const sc=$('#ending-stats');sc.innerHTML='';
+STAT_KEYS.forEach(k=>{const card=document.createElement('div');card.className='ending-stat-card';card.innerHTML=`<div class="ending-stat-label">${STAT_ICONS[k]} ${STAT_LABELS[k]}</div><div class="ending-stat-value">${Math.round(S.stats[k])}</div>`;sc.appendChild(card)});
+generateStoryCard(ek);
+if(ek==='fate_child'){document.body.style.animation='goldenPulse 2s infinite'}
+showScreen('ending')}
+
+/* ====== Story Card Canvas ====== */
+function generateStoryCard(endingKey){const e=ENDINGS[endingKey]||ENDINGS.wildweed;
+const canvas=document.createElement('canvas');canvas.width=800;canvas.height=1100;
+const ctx=canvas.getContext('2d');
+const g=ctx.createLinearGradient(0,0,0,1100);g.addColorStop(0,e.gradient[0]);g.addColorStop(1,e.gradient[1]);ctx.fillStyle=g;ctx.fillRect(0,0,800,1100);
+ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(0,0,800,1100);
+ctx.font='80px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(e.emoji,400,120);
+ctx.font='bold 36px sans-serif';ctx.fillStyle='#fff';ctx.fillText(e.title,400,185);
+ctx.font='14px monospace';ctx.fillStyle='rgba(255,255,255,0.7)';ctx.fillText(e.rarity.toUpperCase()+' ENDING',400,215);
+const ci=CAREER_ICONS[S.career.current]||'📖';ctx.font='24px sans-serif';ctx.fillText(ci+' '+S.career.label,400,255);
+ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.beginPath();ctx.moveTo(100,285);ctx.lineTo(700,285);ctx.stroke();
+ctx.font='12px monospace';ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillText('KEY MOMENTS',400,310);
+if(S.keyMoments.length>0){S.keyMoments.forEach((m,i)=>{const y=340+i*35;ctx.font='14px sans-serif';ctx.fillStyle='#F0B90B';ctx.fillText(m.icon+' '+m.title,400,y);ctx.font='12px sans-serif';ctx.fillStyle='rgba(255,255,255,0.6)';ctx.fillText(m.choice,400,y+18)})}else{ctx.font='12px sans-serif';ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fillText('No key moments recorded',400,345)}
+const relY=460;ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.beginPath();ctx.moveTo(100,relY-20);ctx.lineTo(700,relY-20);ctx.stroke();
+ctx.font='12px monospace';ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillText('RELATIONSHIPS',400,relY-5);
+REL_KEYS.forEach((k,i)=>{const r=S.relationships[k];const y=relY+25+i*30;ctx.font='14px sans-serif';ctx.fillStyle='rgba(255,255,255,0.8)';ctx.textAlign='left';ctx.fillText(r.icon+' '+r.name,120,y);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(280,y-8,300,12);ctx.fillStyle='#F0B90B';ctx.fillRect(280,y-8,Math.max(1,r.score*3),12);ctx.textAlign='right';ctx.font='12px monospace';ctx.fillStyle='rgba(255,255,255,0.6)';ctx.fillText(r.score+'',600,y);ctx.textAlign='center'});
+const statsY=680;ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.beginPath();ctx.moveTo(100,statsY-20);ctx.lineTo(700,statsY-20);ctx.stroke();
+ctx.font='12px monospace';ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillText('STATS',400,statsY-5);
+const barColors=['#F0B90B','#2B7DE9','#0ECB81','#2B7DE9','#E84393','#00CEC9'];
+STAT_KEYS.forEach((k,i)=>{const v=Math.round(S.stats[k]);const y=statsY+25+i*28;ctx.textAlign='left';ctx.font='12px monospace';ctx.fillStyle='rgba(255,255,255,0.7)';ctx.fillText(STAT_ICONS[k]+' '+STAT_LABELS[k],120,y);ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fillRect(300,y-6,300,10);ctx.fillStyle=barColors[i];ctx.fillRect(300,y-6,Math.max(1,v*3),10);ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,0.6)';ctx.fillText(v+'',620,y);ctx.textAlign='center'});
+ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.beginPath();ctx.moveTo(100,870);ctx.lineTo(700,870);ctx.stroke();
+ctx.font='italic 18px sans-serif';ctx.fillStyle='rgba(255,255,255,0.8)';ctx.fillText('"'+e.quote+'"',400,910);
+ctx.font='12px monospace';ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillText('CZ：命运交叉路 V4',400,960);
+if(endingKey==='fate_child'){ctx.font='bold 14px monospace';ctx.fillStyle='#F0B90B';ctx.fillText('ONLY 0.1% REACH THIS PATH',400,990)}
+const container=$('#story-card-container');container.innerHTML='';container.appendChild(canvas);
+S.storyCardCanvas=canvas}
+
+/* ====== Status Panel ====== */
+function initStatusPanel(){const tg=$('#status-toggle'),pn=$('#status-panel');tg.addEventListener('click',()=>{S.panelOpen=!S.panelOpen;pn.classList.toggle('open',S.panelOpen)});document.addEventListener('click',e=>{if(S.panelOpen&&!pn.contains(e.target)&&e.target!==tg){S.panelOpen=false;pn.classList.remove('open')}});updatePanelRelationships();updatePanelCareer();updatePanelMoments()}
+
+/* ====== Share (V4) ====== */
+function initShare(){$('#btn-share').addEventListener('click',()=>{const ek=calculateEnding(),e=ENDINGS[ek]||ENDINGS.wildweed;const rels=REL_KEYS.filter(k=>S.relationships[k].score>50).map(k=>S.relationships[k].icon+S.relationships[k].name).join(' ');
+const txt=`我的命运是「${e.title}」${e.emoji} [${e.rarity.toUpperCase()}]\n事业：${S.career.label} | 伙伴：${rels||'无'}\n${e.quote}\n\n每条路都有代价，但不是每条路都通向CZ`;
+if(navigator.share)navigator.share({title:'CZ：命运交叉路 V4',text:txt});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert('已复制到剪贴板！'));else alert(txt)});
+$('#btn-save-card').addEventListener('click',()=>{if(!S.storyCardCanvas)return;const link=document.createElement('a');link.download='cz-fate-card.png';link.href=S.storyCardCanvas.toDataURL('image/png');link.click()})}
+
+/* ====== Keyboard ====== */
+function initKeyboard(){document.addEventListener('keydown',e=>{const btns=document.querySelectorAll('#choice-area .choice-btn:not(.faded)');if(e.key==='1'&&btns[0])btns[0].click();if(e.key==='2'&&btns[1])btns[1].click();if(e.key==='3'&&btns[2])btns[2].click()})}
+
+/* ====== Reset State (V4) ====== */
+function resetState(){S.chapter=-1;S.scene=-1;S.phase=-1;S.stats={asset:50,reputation:50,compliance:50,network:50,family:50,resilience:50};S.choices=[];S.choiceMap={};S.panelOpen=false;S.aggressiveScore=0;S.complianceScore=0;S.gamblingScore=0;S.familyScore=0;S.idealismScore=0;S.eventsTriggered={};S.currentPath='main';S.pathOrigin='main';
+S.relationships={xiaoyu:{name:'小雨',icon:'🌸',score:50,status:'childhood_friend',type:'romance'},lisa:{name:'Lisa',icon:'🌹',score:0,status:'stranger',type:'career_romance'},ajie:{name:'阿杰',icon:'🔥',score:50,status:'classmate',type:'friend'},prof:{name:'王教授',icon:'🎓',score:50,status:'teacher',type:'mentor'},mom:{name:'妈妈',icon:'👩',score:60,status:'close',type:'family'},chen:{name:'老陈',icon:'🐺',score:0,status:'stranger',type:'dark_mentor'}};
+S.career={current:'student',level:0,label:'学生'};S.keyMoments=[];S.wanderlust=0;S.storyCardCanvas=null;
+document.body.style.animation='';$('#status-panel').classList.remove('open')}
+
+/* ====== Init ====== */
+function initGame(){initTitleCanvas();initStatusPanel();initShare();initKeyboard();
+setTimeout(()=>typeWriter($('#typewriter-text'),'每条路都有代价，但不是每条路都通向CZ',80),600);
+$('#btn-start').addEventListener('click',()=>{resetState();updateStats({},false);startChapter(0)});
+$('#btn-restart').addEventListener('click',()=>{resetState();updateStats({},false);showScreen('title')})}
+document.addEventListener('DOMContentLoaded',initGame);
+</script>
+</div>
+</body>
+</html>
